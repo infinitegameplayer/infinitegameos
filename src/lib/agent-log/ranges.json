@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-27T22:18:58.300Z",
+  "generated": "2026-12-02T20:37:32.855Z",
   "source_codex": "Council Chamber/Codices/Web Strategy Codex.md#V.1",
   "names": [
     {
@@ -682,7 +682,7 @@
       ],
       "source": "https://developers.google.com/static/search/apis/ipranges/googlebot.json",
       "status": "complete",
-      "list_time": "2026-11-27T15:45:56.000000",
+      "list_time": "2026-12-02T15:46:15.000000",
       "ipv4": [
         "192.178.4.0/27",
         "192.178.4.128/27",
@@ -1011,7 +1011,7 @@
       "agents": [],
       "source": "https://developers.google.com/static/search/apis/ipranges/special-crawlers.json",
       "status": "complete",
-      "list_time": "2026-11-27T15:45:54.000000",
+      "list_time": "2026-12-02T15:46:16.000000",
       "ipv4": [
         "108.177.2.0/27",
         "108.177.2.128/27",
@@ -1295,7 +1295,7 @@
       "agents": [],
       "source": "https://developers.google.com/static/search/apis/ipranges/user-triggered-fetchers.json",
       "status": "complete",
-      "list_time": "2026-11-26T15:45:56.000000",
+      "list_time": "2026-12-02T15:46:15.000000",
       "ipv4": [
         "107.178.192.0/27",
         "107.178.192.128/27",
@@ -2405,7 +2405,7 @@
       ],
       "source": "https://developers.google.com/static/search/apis/ipranges/user-triggered-fetchers-google.json",
       "status": "complete",
-      "list_time": "2026-11-27T15:45:55.000000",
+      "list_time": "2026-12-02T15:46:17.000000",
       "ipv4": [
         "142.250.32.0/27",
         "142.250.32.128/27",
