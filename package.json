@@ -19,7 +19,7 @@
     "botid": "1.5.11",
     "geist": "^1.9.2",
     "gray-matter": "^4.0.3",
-    "next": "^16.4.6",
+    "next": "^16.5.0",
     "next-mdx-remote": "^6.0.0",
     "node-html-markdown": "^2.0.0",
     "node-html-parser": "^6.1.13",
@@ -34,7 +34,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.4.6",
+    "eslint-config-next": "^16.5.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5",
     "vitest": "^4.1.12"

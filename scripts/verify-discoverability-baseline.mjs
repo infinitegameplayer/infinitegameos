@@ -256,6 +256,82 @@ async function checkRobotsRules(base) {
   }
 }
 
+// The llms surfaces were checked for their form and their www-canonical links,
+// and no net ever resolved a link inside them (Site Update rotation, 2026-12-02).
+// An agent that follows a manifest link into a 404 or a redirect is a reader the
+// site loses. Absolute same-site URLs and root-relative list entries ("- /path: ...")
+// are resolved with redirect: 'manual'. /api/ paths are endpoints, not pages.
+function llmsSiteLinks(body, base) {
+  const host = new URL(base).host.replace(/^www\./, '')
+  const out = new Set()
+  for (const m of body.matchAll(/https?:\/\/[^\s)\]>"'`]+/g)) {
+    let u
+    try {
+      u = new URL(m[0].replace(/[.,;:]+$/, ''))
+    } catch {
+      continue
+    }
+    if (u.host.replace(/^www\./, '') === host) out.add(u.pathname + u.search)
+  }
+  for (const m of body.matchAll(/^- (\/[^\s:]*):/gm)) out.add(m[1])
+  return [...out].filter((p) => !p.startsWith('/api/'))
+}
+
+async function checkLlmsLinks(base) {
+  // Positive control: the extractor must find exactly the three same-site links
+  // planted here and skip the other host, the inline slash command and the API path.
+  const planted = llmsSiteLinks(
+    '- /a: x\nSee https://www.example.com/b and https://example.com/c.\nNot https://other.com/d, /ship inline or https://www.example.com/api/x',
+    'https://www.example.com'
+  )
+    .sort()
+    .join(' ')
+  const results = [
+    {
+      name: 'llms link extractor control',
+      violations: planted === '/a /b /c' ? [] : [`control expected "/a /b /c", read "${planted}"; result void`],
+    },
+  ]
+  if (planted !== '/a /b /c') {
+    results.push({ name: 'llms links', violations: ['skipped: extractor control failed'] })
+    return results
+  }
+  const control = await redirectDetectorControl()
+  if (!control.ok) {
+    results.push({ name: 'llms links', violations: [`skipped: redirect detector control failed: ${control.observed}`] })
+    return results
+  }
+  const paths = new Set()
+  for (const file of ['/llms.txt', '/llms-full.txt']) {
+    try {
+      const res = await fetchResource(`${base}${file}`, '*/*')
+      if (res.status !== 200) {
+        results.push({ name: 'llms links', violations: [`${file} HTTP ${res.status}`] })
+        return results
+      }
+      for (const p of llmsSiteLinks(res.body, base)) paths.add(p)
+    } catch (err) {
+      results.push({ name: 'llms links', violations: [`${file} fetch error: ${err.message}`] })
+      return results
+    }
+  }
+  const bad = []
+  for (const p of paths) {
+    try {
+      const res = await fetch(`${base}${p}`, { method: 'HEAD', redirect: 'manual', headers: { 'User-Agent': UA } })
+      if (res.status >= 300 && res.status < 400) {
+        bad.push(`${p} -> HTTP ${res.status} redirect to ${res.headers.get('location') ?? 'unknown'}`)
+      } else if (res.status !== 200) {
+        bad.push(`${p} -> HTTP ${res.status}`)
+      }
+    } catch (err) {
+      bad.push(`${p} -> ${err.message}`)
+    }
+  }
+  results.push({ name: `llms links (${paths.size} resolved, hop-free)`, violations: bad })
+  return results
+}
+
 function sanityLlms(body) {
   const v = []
   if (!/^#\s+Infinite Game OS/m.test(body)) v.push('missing "# Infinite Game OS" header')
@@ -533,6 +609,7 @@ async function main() {
   results.push(await checkStaticFile(base, '/sitemap.xml', sanitySitemap))
   results.push(await checkStaticFile(base, '/rss.xml', sanityRss))
   results.push(...(await checkHomepage(base)))
+  if (!args.skipSitemap) results.push(...(await checkLlmsLinks(base)))
   if (!args.skipSitemap) results.push(...(await checkSitemapUrls(base)))
   if (!args.skipSitemap) results.push(...(await checkSitemapCanonicals(base)))
 
