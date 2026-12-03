@@ -3031,8 +3031,8 @@ export const igosAssets: IGOSAsset[] = [
     type: 'skill',
     title: 'Self-Healing',
     label: 'Skill',
-    version: '1.3',
-    updated: '2026-10-15',
+    version: '1.4',
+    updated: '2026-12-02',
     description:
       'Autonomous error recovery during implementation sessions. Diagnose the root cause, apply a fix, continue without stalling on recoverable mistakes.',
     tags: ['recovery', 'errors', 'autonomy', 'implementation', 'kingdom-skill'],
