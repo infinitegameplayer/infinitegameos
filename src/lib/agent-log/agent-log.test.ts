@@ -376,7 +376,8 @@ describe('logPageRequest', () => {
   })
 
   it('leaves out every prefetch and prerender', () => {
-    for (const h of [{ 'next-router-prefetch': '1' }, { purpose: 'prefetch' }, { 'sec-purpose': 'prefetch' }, { 'sec-purpose': 'prefetch;prerender' }]) {
+    const prefetches: Record<string, string>[] = [{ 'next-router-prefetch': '1' }, { purpose: 'prefetch' }, { 'sec-purpose': 'prefetch' }, { 'sec-purpose': 'prefetch;prerender' }]
+    for (const h of prefetches) {
       expect(handed({ 'user-agent': CHROME, ...h }), JSON.stringify(h)).not.toHaveBeenCalled()
     }
   })

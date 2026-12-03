@@ -1,7 +1,7 @@
 {
   "note": "Agent Visit Log step 8: identical on infinitegameos, lanebelone and sidequesthq. Written by Council Chamber/scripts/agent-log-copies.mjs --sync; never edit by hand.",
   "files": {
-    "agent-log.test.ts": "09730ad2a909402a5b0591642d6515e65456aa57b3c2d967e649bf30cfa82233",
+    "agent-log.test.ts": "f5321423ac234c1c1f200f5d1a221b88d0ac22ed5adcc74d515185e45321ea40",
     "classify.ts": "3edcfe98db23af521f0949ca9dd5cb26b6286ddd6cc38b73d579dc6c920956bf",
     "ip.ts": "3333fda57ab91bbfaf848f864babf33820ebfb1a5b7dacca11114312859f9d0a",
     "ranges.json": "d83d4ec1a8ad28951c5e4d183163b96d6a056bf0813a887f999864c67e4d72bb",
@@ -9,6 +9,6 @@
     "row.ts": "dd054eb53f3ecd2230bbcb2a00507afdbe0698e66a8fda16eb9825b7cf44a7a6",
     "salt.ts": "6d1c81399cd21f73c99e432bd3717e362d91ea105d463d2fcb5bb87fd267bd96",
     "shared-files.test.ts": "56ba02861102d5b5494ddf2c5f1feb800274491184c14d22072c0e03b740320d",
-    "writer.ts": "b96afbd47313481cbd99ee66a751731222683bed87a9df7e8858b9fa9f1dd9e7"
+    "writer.ts": "5371ca8874487755d097b3a61d6190ffddf2f98ca7535e288ca3a0191e87ea4c"
   }
 }

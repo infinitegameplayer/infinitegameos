@@ -147,10 +147,20 @@ function header(req: NextRequest, name: string): string | null {
   return req.headers.get(name)
 }
 
+// A prefetch is not a visit: Next's router prefetch, the legacy Purpose header
+// and the Sec-Purpose header a browser sends for a speculative prefetch or
+// prerender. The proxy still runs on them (a prerendered nonce page needs its
+// nonce); only the log leaves them out.
+function isPrefetch(req: NextRequest): boolean {
+  return req.headers.has('next-router-prefetch')
+    || req.headers.get('purpose') === 'prefetch'
+    || /prefetch/i.test(req.headers.get('sec-purpose') ?? '')
+}
+
 // Called by the proxy on every matched request. Reads the headers now (the
 // request object is not kept), then defers the rest to waitUntil.
 export function logPageRequest(request: NextRequest, event?: NextFetchEvent): void {
-  if (!event) return
+  if (!event || isPrefetch(request)) return
   const facts: RequestFacts = {
     method: request.method,
     pathname: request.nextUrl.pathname,

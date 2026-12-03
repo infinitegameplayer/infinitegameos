@@ -8,6 +8,7 @@ files:
   - src/lib/agent-log/writer.ts
   - src/lib/agent-log/row.ts
   - src/lib/agent-log/agent-log.test.ts
+  - src/lib/agent-log/matcher.test.ts
   - src/lib/agent-log/request-path.test.ts
 ---
 
