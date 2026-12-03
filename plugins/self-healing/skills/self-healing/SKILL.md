@@ -45,7 +45,7 @@ Activate explicitly if you notice your AI stopping unnecessarily on routine erro
 ## Constraints
 
 - Never attempt to auto-fix errors blocked by governance hooks or operator approval gates. Surface those immediately. Name the specific hook or gate that blocked the operation so the operator can make an informed decision, not just "permission error."
-- Never auto-retry external API calls (image generation, transcription, CRM tools, etc.). Each call has cost or side effects.
+- Never auto-retry external API calls (image generation, transcription, CRM tools, etc.). Each call has cost or side effects. When the operator approves a retry, read the destination first: a call that errored may have landed, and its outcome is unknown until that read. An outward act that never answered is unknown, never failed.
 - Never silently loop on a fix that is not working. Up to three fixes, each from a fresh diagnosis, then surface. This ceiling covers recoverable errors only. Governance blocks and external API errors still surface immediately.
 - Structural file operations (move, rename, delete) on important or registered files that produce errors must always surface. Approval gates apply to the operation itself, not just the error. Do not retry a failed structural operation without operator awareness.
 

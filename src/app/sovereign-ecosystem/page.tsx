@@ -403,7 +403,9 @@ export default function SovereignEcosystemPage() {
                 fetched an address that never held them, so if you installed
                 earlier, read the changelog from your version forward and apply
                 3.26.0 and 3.26.1 by hand once. From 3.26.1 the first check
-                starts from the version you installed.
+                starts from the version you installed. On a Mac, take 3.26.2:
+                until then two warning hooks checked nothing on a stock Mac,
+                and the template's checks now fire every hook on one.
               </p>
             </SectionReveal>
 
