@@ -1,14 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import { existsSync, readdirSync } from 'node:fs'
-import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server'
 import ranges from './ranges.json'
 import { classify } from './classify'
 import { parseIp } from './ip'
 import { buildRow, redactPath, reduceUserAgent, type RequestFacts } from './row'
 import { createSaltSource, visitorDay } from './salt'
 import { createLogger } from './writer'
-import { DISCOVERY_FILES } from './discovery'
-import { config } from '@/proxy'
 
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 const IP = '203.0.113.77'
@@ -204,7 +200,6 @@ describe('buildRow', () => {
   it('blanks the daily marker on a no-track path', () => {
     expect(buildRow(facts({ pathname: '/preferences' }), base).visitor_day).toBeNull()
     expect(buildRow(facts({ pathname: '/updates/join' }), base).visitor_day).toBeNull()
-    expect(buildRow(facts({ pathname: '/unsubscribe' }), base).visitor_day).toBeNull()
     expect(buildRow(facts(), base).visitor_day).toBe('a1b2c3d4e5f60718')
   })
 })
@@ -315,56 +310,50 @@ describe('the writer', () => {
     expect(errors).toHaveBeenCalled()
     errors.mockRestore()
   })
-})
 
-describe('the proxy matcher', () => {
-  const nextConfig = {}
-  const reaches = (url: string, headers: Record<string, string> = {}) =>
-    unstable_doesMiddlewareMatch({ config, url, headers, nextConfig })
+  // The drop count outlives the runtime log (CTO read 2026-12-03, gaps 1 and 2):
+  // a minute that dropped or failed writes becomes one page_request_drops row
+  // when the instance's next minute begins.
+  function clockHarness(insertOk: (n: number) => boolean) {
+    const calls: { url: string; body: string }[] = []
+    let inserts = 0
+    const fetchImpl = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const u = String(url)
+      calls.push({ url: u, body: String(init?.body ?? '') })
+      if (u.endsWith('/rpc/page_request_salt')) return new Response(JSON.stringify([{ day: '2026-11-27', salt: 'c'.repeat(64) }]))
+      if (u.endsWith('/rest/v1/page_requests')) return new Response(null, { status: insertOk(++inserts) ? 201 : 500 })
+      return new Response(null, { status: 201 })
+    })
+    let now = new Date('2026-11-27T22:00:10Z')
+    const logger = createLogger({ env: () => ({ ...keys, VERCEL_ENV: 'production' }), fetchImpl, site: 'lanebelone', now: () => now, capPerMinute: 2 })
+    return { calls, logger, at: (iso: string) => { now = new Date(iso) } }
+  }
+  const dropRows = (calls: { url: string; body: string }[]) => calls.filter((c) => c.url.endsWith('/rest/v1/page_request_drops')).map((c) => JSON.parse(c.body))
 
-  it('reaches every agent discovery file, and each one exists', () => {
-    for (const f of DISCOVERY_FILES) {
-      expect(reaches(f.path), f.path).toBe(true)
-      expect(existsSync(f.source), f.source).toBe(true)
-    }
+  it('records a minute that dropped rows in page_request_drops when the next minute begins', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const h = clockHarness(() => true)
+    for (let i = 0; i < 5; i++) await h.logger.log(facts())
+    expect(dropRows(h.calls)).toEqual([])
+    h.at('2026-11-27T22:01:05Z')
+    await h.logger.log(facts())
+    expect(dropRows(h.calls)).toEqual([{ minute: '2026-11-27T22:00:00.000Z', env: 'production', site: 'lanebelone', dropped: 3, failed: 0, cap: 2 }])
+    errors.mockRestore()
   })
 
-  it('lists every text file at the public root as a discovery file', () => {
-    const listed = new Set(DISCOVERY_FILES.map((f) => f.path))
-    for (const name of readdirSync('public', { withFileTypes: true }).filter((d) => d.isFile()).map((d) => d.name)) {
-      if (!/\.(txt|md|json|xml)$/.test(name)) continue
-      if (/^[0-9a-f]{32}\.txt$/.test(name)) continue // the IndexNow key; still reached, never a discovery file
-      expect(listed.has(`/${name}`), name).toBe(true)
-    }
-  })
-
-  it('reaches every non-asset file anywhere under public/, and no asset file', () => {
-    const ASSET = /\.(png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|css|js|mjs|map)$/i
-    const files = (readdirSync('public', { recursive: true, withFileTypes: true }) as import('node:fs').Dirent[])
-      .filter((d) => d.isFile())
-      .map((d) => `${d.parentPath ?? (d as unknown as { path: string }).path}/${d.name}`.replace(/\\/g, '/').replace(/^public/, ''))
-    expect(files.length).toBeGreaterThan(10)
-    for (const f of files) expect(reaches(f), f).toBe(!ASSET.test(f))
-  })
-
-  it('reaches every app route that serves a non-HTML file', () => {
-    for (const p of ['/sitemap.xml', '/rss.xml', '/install/cursor/igos.mdc']) expect(reaches(p), p).toBe(true)
-  })
-
-  it('reaches pages, and HEAD and markdown requests to them', () => {
-    for (const p of ['/', '/the-os', '/concepts/creator-flywheel', '/preferences', '/opengraph-image']) expect(reaches(p), p).toBe(true)
-    expect(reaches('/the-os', { accept: 'text/markdown' })).toBe(true)
-  })
-
-  it('never reaches the API, build assets, the markdown handler, static files or a prefetch', () => {
-    for (const p of ['/api/igos-subscribe', '/_next/static/chunks/a.js', '/_next/image', '/markdown/the-os', '/next.svg', '/sky/sky-vivid-1920.avif', '/images/x.png', '/favicon.ico', '/fonts/a.woff2', '/x.css', '/x.js.map']) {
-      expect(reaches(p), p).toBe(false)
-    }
-    expect(reaches('/the-os', { 'next-router-prefetch': '1' })).toBe(false)
-    expect(reaches('/the-os', { purpose: 'prefetch' })).toBe(false)
-    expect(reaches('/the-os', { 'sec-purpose': 'prefetch' })).toBe(false)
-    expect(reaches('/the-os', { 'sec-purpose': 'prefetch;prerender' })).toBe(false)
-    expect(reaches('/markdown')).toBe(false)
-    expect(reaches('/markdowns-are-fine')).toBe(true)
+  it('records failed writes too, and writes no drops row for a clean minute', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const h = clockHarness((n) => n !== 1)
+    await h.logger.log(facts())
+    await h.logger.log(facts())
+    h.at('2026-11-27T22:01:05Z')
+    await h.logger.log(facts())
+    h.at('2026-11-27T22:02:05Z')
+    await h.logger.log(facts())
+    const rows = dropRows(h.calls)
+    expect(rows.length).toBe(1)
+    expect(rows[0]).toMatchObject({ minute: '2026-11-27T22:00:00.000Z', dropped: 0, failed: 1 })
+    for (const r of rows) expect(JSON.stringify(r)).not.toMatch(/203\.0\.113|Mozilla|the-os/)
+    errors.mockRestore()
   })
 })

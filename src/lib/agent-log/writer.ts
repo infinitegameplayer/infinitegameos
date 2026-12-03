@@ -10,6 +10,10 @@
 //   counted and reported in one runtime-log line when the minute turns.
 // - A failed write logs one line to the runtime log and nothing else: the
 //   first failure of each minute at once, the rest as a count when it turns.
+// - A minute that dropped or failed any write also becomes one counts-only row
+//   in page_request_drops when the instance's next minute begins, because the
+//   runtime log reaches back 24 hours (CTO read 2026-12-03). A minute whose
+//   instance sees no later request is lost, as its log line is.
 // - The 100 MB size ceiling is enforced by the database: a statement trigger on
 //   page_requests refuses inserts past it, so a flood fails here as a counted
 //   write failure and never fills the database commerce shares.
@@ -18,8 +22,8 @@
 import type { NextFetchEvent, NextRequest } from 'next/server'
 import { buildRow, type Env, type RequestFacts, type Site } from './row'
 import { createSaltSource, visitorDay, type SaltRecord } from './salt'
+import { SITE } from './site'
 
-const SITE: Site = 'infinitegameos'
 const TIMEOUT_MS = 2_500
 // 120 a minute is at most 172,800 rows a day per instance; the database
 // ceiling stops the rest (Fable seat S1, 2026-11-27).
@@ -40,6 +44,8 @@ export function createLogger(deps: {
   let written = 0
   let dropped = 0
   let failed = 0
+  // The last finished minute's counts, waiting to be written.
+  let tally: { minute: number; dropped: number; failed: number } | null = null
 
   function fail(what: string) {
     failed++
@@ -70,6 +76,7 @@ export function createLogger(deps: {
     if (m !== minute) {
       if (dropped > 0) console.error(`agent-log: dropped ${dropped} rows in the last minute (cap ${cap})`)
       if (failed > 1) console.error(`agent-log: ${failed} writes failed in the last minute`)
+      if (minute !== -1 && (dropped > 0 || failed > 0)) tally = { minute, dropped, failed }
       minute = m
       written = 0
       dropped = 0
@@ -94,6 +101,21 @@ export function createLogger(deps: {
         if (!e.SUPABASE_URL || !e.SUPABASE_SERVICE_ROLE_KEY) return
         const now = deps.now()
         if (!admit(now)) return
+
+        if (tally) {
+          const t = tally
+          tally = null
+          const res = await deps.fetchImpl(`${e.SUPABASE_URL}/rest/v1/page_request_drops`, {
+            method: 'POST',
+            headers: { ...headers(e.SUPABASE_SERVICE_ROLE_KEY), Prefer: 'return=minimal' },
+            body: JSON.stringify({ minute: new Date(t.minute * 60_000).toISOString(), env, site: deps.site, dropped: t.dropped, failed: t.failed, cap }),
+            signal: AbortSignal.timeout(TIMEOUT_MS),
+          }).catch((err: unknown) => {
+            fail(err instanceof Error ? err.name : 'error')
+            return null
+          })
+          if (res && !res.ok) fail(`drops status ${res.status}`)
+        }
 
         const salt = await salts.get(now)
         const marker = salt && f.ip ? await visitorDay(salt, f.ip, f.userAgent ?? '') : null
