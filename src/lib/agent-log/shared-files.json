@@ -1,7 +1,7 @@
 {
   "note": "Agent Visit Log step 8: identical on infinitegameos, lanebelone and sidequesthq. Written by Council Chamber/scripts/agent-log-copies.mjs --sync; never edit by hand.",
   "files": {
-    "agent-log.test.ts": "e43f152c310ceef27ca1176282314d705054eacca8937d1d0390043aceae2320",
+    "agent-log.test.ts": "09730ad2a909402a5b0591642d6515e65456aa57b3c2d967e649bf30cfa82233",
     "classify.ts": "3edcfe98db23af521f0949ca9dd5cb26b6286ddd6cc38b73d579dc6c920956bf",
     "ip.ts": "3333fda57ab91bbfaf848f864babf33820ebfb1a5b7dacca11114312859f9d0a",
     "ranges.json": "d83d4ec1a8ad28951c5e4d183163b96d6a056bf0813a887f999864c67e4d72bb",

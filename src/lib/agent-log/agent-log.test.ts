@@ -4,7 +4,8 @@ import { classify } from './classify'
 import { parseIp } from './ip'
 import { buildRow, redactPath, reduceUserAgent, type RequestFacts } from './row'
 import { createSaltSource, visitorDay } from './salt'
-import { createLogger } from './writer'
+import { createLogger, logPageRequest } from './writer'
+import { NextRequest, type NextFetchEvent } from 'next/server'
 
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 const IP = '203.0.113.77'
@@ -355,5 +356,28 @@ describe('the writer', () => {
     expect(rows[0]).toMatchObject({ minute: '2026-11-27T22:00:00.000Z', dropped: 0, failed: 1 })
     for (const r of rows) expect(JSON.stringify(r)).not.toMatch(/203\.0\.113|Mozilla|the-os/)
     errors.mockRestore()
+  })
+})
+
+// A prefetch reaches the proxy, so a nonce page a browser prerenders still gets
+// its nonce (Lens 2, PR review 2026-12-03). The log leaves every prefetch out:
+// Next's router prefetch, the legacy Purpose header and the Sec-Purpose header
+// a browser sends for a speculative prefetch or prerender.
+describe('logPageRequest', () => {
+  function handed(headers: Record<string, string>) {
+    const waitUntil = vi.fn()
+    const request = new NextRequest('https://www.example.com/about', { headers })
+    logPageRequest(request, { waitUntil } as unknown as NextFetchEvent)
+    return waitUntil
+  }
+
+  it('hands a page request to the writer', () => {
+    expect(handed({ 'user-agent': CHROME })).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves out every prefetch and prerender', () => {
+    for (const h of [{ 'next-router-prefetch': '1' }, { purpose: 'prefetch' }, { 'sec-purpose': 'prefetch' }, { 'sec-purpose': 'prefetch;prerender' }]) {
+      expect(handed({ 'user-agent': CHROME, ...h }), JSON.stringify(h)).not.toHaveBeenCalled()
+    }
   })
 })
