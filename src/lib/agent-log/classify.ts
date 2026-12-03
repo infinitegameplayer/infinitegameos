@@ -49,11 +49,13 @@ const NAMES = ranges.names
 const GENERIC =
   /bot\b|bot\/|crawler|crawl|spider|slurp|curl\/|wget\/|python|node-fetch|\bnode\/|undici|axios\/|okhttp|go-http-client|java\/|libwww|scrapy|httpx|aiohttp|headless|phantomjs|puppeteer|playwright|selenium/i
 
-const BROWSER = /^Mozilla\/5\.0 .*(Chrome|Firefox|Safari|Edg)\//
+const BROWSER = /^Mozilla\/5\.0 .*(Chrome|Firefox|Safari|Edg|AppleWebKit)\//
 
 export const RANGES_DATE: string = ranges.generated.slice(0, 10)
 
-// A user agent shaped like an ordinary browser's.
+// A user agent shaped like an ordinary browser's. AppleWebKit takes in the iOS
+// in-app browsers (LinkedIn, Instagram), which send no Safari/ token; named
+// agents are matched before this shape is read.
 export function isBrowserShaped(ua: string | null | undefined): boolean {
   return BROWSER.test(ua ?? '')
 }
