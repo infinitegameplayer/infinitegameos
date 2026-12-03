@@ -139,6 +139,20 @@ describe('buildRow', () => {
     }
   })
 
+  // An iOS in-app browser (LinkedIn, Instagram) sends no Safari/ token, and its
+  // string can carry the device model, locale and screen size (Fable audit seat,
+  // 2026-12-03). It keeps only its family, with or without Sec-Fetch headers.
+  it('keeps only the family for an iOS in-app browser', () => {
+    const inApp = [
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.30.1234',
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 312.0.0.32.112 (iPhone14,2; iOS 17_5; en_US; en; scale=3.00; 1170x2532; 547429541)',
+    ]
+    for (const ua of inApp) {
+      expect(buildRow(facts({ userAgent: ua }), base).user_agent, ua).toBe('Other / iOS')
+      expect(buildRow(facts({ userAgent: ua, secFetchDest: null, secFetchMode: null }), base).user_agent, ua).toBe('Other / iOS')
+    }
+  })
+
   it('removes the query string', () => {
     expect(buildRow(facts({ pathname: '/the-os?ref=linkedin&utm_source=x' }), base).path).toBe('/the-os')
     expect(buildRow(facts({ pathname: '/the-os#part-2' }), base).path).toBe('/the-os')
@@ -364,10 +378,23 @@ describe('the writer', () => {
 // Next's router prefetch, the legacy Purpose header and the Sec-Purpose header
 // a browser sends for a speculative prefetch or prerender.
 describe('logPageRequest', () => {
+  // logPageRequest runs the real writer, and prebuild runs this file inside a
+  // deploy's build. With the environment blanked the writer returns before any
+  // fetch (it reads the environment before its first await), so a build that
+  // holds production keys never writes from here (Fable audit seat, 2026-12-03).
   function handed(headers: Record<string, string>) {
     const waitUntil = vi.fn()
-    const request = new NextRequest('https://www.example.com/about', { headers })
-    logPageRequest(request, { waitUntil } as unknown as NextFetchEvent)
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    vi.stubEnv('VERCEL_ENV', '')
+    vi.stubEnv('SUPABASE_URL', '')
+    try {
+      const request = new NextRequest('https://www.example.com/about', { headers })
+      logPageRequest(request, { waitUntil } as unknown as NextFetchEvent)
+    } finally {
+      vi.unstubAllEnvs()
+    }
+    expect(fetchSpy).not.toHaveBeenCalled()
+    fetchSpy.mockRestore()
     return waitUntil
   }
 
