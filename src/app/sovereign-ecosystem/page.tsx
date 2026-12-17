@@ -674,6 +674,28 @@ export default function SovereignEcosystemPage() {
               >
                 Book the Install →
               </a>
+              {/* The AI work's one invitation sentence (King-ruled 2026-12-17). It
+                  lands on the Private Advisory page's form. */}
+              <p
+                style={{
+                  fontFamily: 'var(--font-body)',
+                  fontSize: '0.95rem',
+                  color: 'var(--color-muted)',
+                  lineHeight: 1.65,
+                  marginTop: '1.5rem',
+                  marginBottom: 0,
+                }}
+              >
+                Already working with AI and looking for structure beneath it?{' '}
+                <a
+                  href="https://www.sidequesthq.co/one-on-one#inquiry"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: 'var(--color-accent)' }}
+                >
+                  Start a conversation with Lane.
+                </a>
+              </p>
             </div>
           </SectionReveal>
 
