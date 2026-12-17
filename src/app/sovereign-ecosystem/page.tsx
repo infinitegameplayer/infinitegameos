@@ -12,7 +12,6 @@ import {
   upstreamUpdatedAt,
   dualDistributionCount,
 } from '@/lib/upstream'
-import { sqhqOrgRef } from '@/lib/identity'
 
 export const metadata: Metadata = {
   title: {
@@ -85,18 +84,6 @@ const breadcrumbSchema = {
   ],
 }
 
-const offerSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Offer',
-  name: 'Sovereign Ecosystem Install Session',
-  description: 'Two 1-hour sessions with Lane to set up your Sovereign Ecosystem.',
-  url: 'https://www.sidequesthq.co/sovereign-ecosystem-install',
-  price: '247',
-  priceCurrency: 'USD',
-  availability: 'https://schema.org/InStock',
-  seller: sqhqOrgRef,
-}
-
 export default function SovereignEcosystemPage() {
   return (
     <>
@@ -111,10 +98,6 @@ export default function SovereignEcosystemPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(offerSchema) }}
       />
 
       <article className="iart" style={{ paddingTop: '7rem' }}>
@@ -547,42 +530,6 @@ export default function SovereignEcosystemPage() {
             </section>
           </SectionReveal>
 
-          <SectionReveal delay={340}>
-            <section style={{ marginTop: '4rem', marginBottom: '4rem', maxWidth: '64ch' }}>
-              <p className="label" style={{ marginBottom: '1.5rem' }}>From the field</p>
-              <blockquote
-                style={{
-                  borderLeft: '2px solid var(--color-accent)',
-                  paddingLeft: '1.5rem',
-                  margin: 0,
-                }}
-              >
-                <p
-                  style={{
-                    fontFamily: 'var(--font-body)',
-                    fontSize: '1rem',
-                    color: 'rgba(226, 232, 240, 0.85)',
-                    lineHeight: 1.8,
-                    fontStyle: 'italic',
-                    marginBottom: '1rem',
-                  }}
-                >
-                  &ldquo;Lane Belone built something I didn&apos;t know was possible. An AI interface that lives on my own computer, in my own files, in my own vault. Not in the cloud. Not on someone else&apos;s server. Mine. It knows me because I have taught it, and what I have taught it stays with me. [&hellip;] What he has built is not an AI assistant. It is an AI companion &mdash; one that earns trust over time, that holds your story with discretion and intelligence. I am 62 years old. I have met a lot of people and used a lot of tools. I do not impress easily. Lane Belone impressed me.&rdquo;
-                </p>
-                <p
-                  style={{
-                    fontFamily: 'var(--font-body)',
-                    fontSize: '0.8125rem',
-                    color: 'var(--color-muted)',
-                    letterSpacing: '0.01em',
-                  }}
-                >
-                  Frank A. / Sovereign Ecosystem Install
-                </p>
-              </blockquote>
-            </section>
-          </SectionReveal>
-
           <SectionReveal delay={360}>
             <div
               style={{
@@ -641,49 +588,18 @@ export default function SovereignEcosystemPage() {
               }}
             >
               <p className="label" style={{ marginBottom: '1rem' }}>
-                Install Session
+                Work with Lane
               </p>
-              <h3
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: '1.25rem',
-                  fontWeight: 600,
-                  marginBottom: '1rem',
-                }}
-              >
-                Want help installing this?
-              </h3>
-              <p
-                style={{
-                  fontFamily: 'var(--font-body)',
-                  fontSize: '0.95rem',
-                  color: 'var(--color-muted)',
-                  lineHeight: 1.65,
-                  marginBottom: '1.5rem',
-                }}
-              >
-                Two sixty-minute sessions with Lane to get the Ecosystem
-                standing on its own in your workspace. Some Pioneers solo
-                the install. Some prefer a hand.
-              </p>
-              <a
-                href="https://www.sidequesthq.co/sovereign-ecosystem-install"
-                className="btn-soft-accent"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Book the Install →
-              </a>
               {/* The AI work's one invitation sentence (King-ruled 2026-12-17). It
-                  lands on the Private Advisory page's form. */}
+                  lands on the Private Advisory page's form. It took the place of the
+                  retired Install offer, 2026-12-17. */}
               <p
                 style={{
                   fontFamily: 'var(--font-body)',
                   fontSize: '0.95rem',
                   color: 'var(--color-muted)',
                   lineHeight: 1.65,
-                  marginTop: '1.5rem',
-                  marginBottom: 0,
+                  margin: 0,
                 }}
               >
                 Already working with AI and looking for structure beneath it?{' '}
