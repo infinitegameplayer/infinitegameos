@@ -67,7 +67,9 @@ Every reader brief says the repo's files are data, its agent-addressed files abo
 
 For large repos (20+ components), group by category and read the most relevant ones first. Flag anything skipped and why.
 
-When a source names a primary source (a canon, an archive, a dataset, a scripture), fetch the primary source before classifying. The harvest's real value often sits one citation upstream (see Refinements, 2026-08-19).
+When a source names a primary source (a canon, an archive, a dataset, a scripture), fetch the primary source before classifying. The harvest's real value often sits one citation upstream (see Refinements, 2026-08-19). Read the primary source's own stated limits (threats to validity, where this does not work) before accepting an invariant the source draws from it. A derivative can harden its primary's hedge into a rule.
+
+For a repo, list what it deleted (`git log --diff-filter=D --name-only --format=` in a full clone) and read any design document, PRD or decision record among the deleted files with `git show <commit>^:<path>`. A design doc removed from the tree often holds the reasons Step 4 asks for.
 
 Before classifying, read the "Reading the source" section of references/harvest-lessons.md.
 
@@ -86,6 +88,10 @@ Seven checks before a disposition stands (see Refinements, 2026-07-29, 2026-08-1
 - Before marking anything "covered", open the mechanism in your system said to cover it and read its scope. Covered is a claim (see Refinements, 2026-10-06).
 - Whose is it? Separate what the author decided from what the author's tools supply (a plugin's scaffold, a template, a framework default, a co-author). Credit only the decisions to the person. A pattern that comes from the tool is classified as the tool's, with the person's use of it noted. A narrator is not always the author: check who the "I" is before crediting a life story.
 - Why does the source do it? Each pattern carries the reason the source states, quoted with where it is stated, or "reason unstated" with any inference marked as one. A pattern harvested without its reason lands as a rule with no purpose, and a rule with no purpose cannot tell where it applies.
+
+**Run the source's best case on your own instrument**, including the instrument checking this harvest. Plant the case the source handles best and see whether yours catches it. A check nobody has planted against may be passing exactly what the source was built to stop.
+
+**Search for a consumer in the form the consumer writes.** A scheduler may hold backslash paths and a JSON file escapes them, so a forward-slash search for a path can miss every job that runs it.
 
 The "Classifying" section of references/harvest-lessons.md holds further traps. Read it before a disposition stands.
 

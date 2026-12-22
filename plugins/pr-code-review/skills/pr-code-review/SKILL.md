@@ -2,7 +2,7 @@
 name: pr-code-review
 description: Automated pull request review for your repos. Six parallel lenses (the sixth, plan alignment, runs when a governing plan is found), anchored confidence, convention-file compliance and GitHub comment posting.
 status: active
-version: 1.2
+version: 1.4
 ---
 
 # PR Code Review Skill
@@ -209,6 +209,8 @@ https://github.com/[owner]/[repo]/blob/[full-sha]/[path/to/file]#L[start]-L[end]
 
 [Link]
 
+Not checked: build, tests and typecheck (owner: the repo's pull request workflow if it runs them, otherwise the author's own run)[; anything else this round did not read, with its owner; any check left out by choice, with its reason].
+
 ---
 
 If no issues passed the filter, post:
@@ -219,11 +221,15 @@ If no issues passed the filter, post:
 
 No issues found. Checked for bugs and convention file compliance.
 
+Not checked: build, tests and typecheck (owner: the repo's pull request workflow if it runs them, otherwise the author's own run)[; anything else this round did not read, with its owner; any check left out by choice, with its reason].
+
 🤖 Generated with [Claude Code](https://claude.ai/code)
 
 ---
 
 When Lens 6 ran, the no-issues line reads "Checked for bugs, convention file compliance and alignment with the governing plan." When it returned `no-plan-found`, the line stays as above. The comment never claims a plan check that did not happen.
+
+**The comment closes with what the review did not check.** This skill never builds, runs tests or typechecks (Constraints), so every posted comment says so in its `Not checked:` line, the last line before the attribution footer, and names who does own each thing left unread: the repo's pull request workflow where it runs the suite, otherwise the author's own run. A live check belongs to the author. A lens that could not run is named there too. A check left out by choice carries its reason in the same line. A comment that lists only its findings reads as covering what it never looked at.
 
 **Link format rules:**
 - Full SHA required, not abbreviated

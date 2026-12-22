@@ -388,7 +388,10 @@ export default function SovereignEcosystemPage() {
                 3.26.0 and 3.26.1 by hand once. From 3.26.1 the first check
                 starts from the version you installed. On a Mac, take 3.26.2:
                 until then two warning hooks checked nothing on a stock Mac,
-                and the template's checks now fire every hook on one.
+                and the template's checks now fire every hook on one. If your
+                sessions can run the GitHub CLI, take 3.27.0: until then the
+                outward gate let a gh comment, release or secret reach GitHub
+                without asking.
               </p>
             </SectionReveal>
 
