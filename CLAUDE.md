@@ -106,7 +106,7 @@ The script verifies the article, calls the API route, and returns the broadcast 
 ## Security
 
 - HTTP security headers configured in `next.config.ts` (X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, HSTS, CSP)
-- CSP is strict at launch: no third-party scripts, no embeds. See `SECURITY.md` for the deferred items list
+- CSP is built in `src/lib/csp.ts`: no embeds, and third-party scripts limited to the PostHog and Umami analytics hosts. See `SECURITY.md` for the policy and the deferred items list
 - If HubSpot or other third-party scripts are added in future, CSP must be updated before deploying
 - Dependency sprint cadence: 2026-07-01 (aligned with other sites)
 

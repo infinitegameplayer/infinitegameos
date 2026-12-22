@@ -64,8 +64,24 @@ function redactDeep(value: unknown): unknown {
   return value
 }
 
+// A mail link scanner, not a reader. Outlook Safe Links opens each link in a
+// letter in a scripted browser minutes after the send and leaves "Object Not
+// Found Matching Id:N, MethodName:update, ParamCount:4" as an unhandled promise
+// rejection, nine to a page (PostHog card, traced 2026-10-29). Re-read at the
+// Site Update of 2026-12-21: 91 of the 92 exceptions since 2026-12-01 were this
+// one, in bursts after sends, so they were the whole of the rising weekly count
+// and the crash-free figure measured the scanner. They are dropped at send.
+const SCANNER_REJECTION = /Object Not Found Matching Id:\d+, MethodName:update/
+
+function isScannerRejection(event: { event?: string; properties?: unknown }): boolean {
+  if (event.event !== '$exception') return false
+  const props = (event.properties ?? {}) as Record<string, unknown>
+  return SCANNER_REJECTION.test(JSON.stringify(props.$exception_list ?? props.$exception_values ?? ''))
+}
+
 export function scrubAnalyticsEvent<T extends { event?: string } | null>(event: T): T {
   if (!event || event.event === '$snapshot') return event
+  if (isScannerRejection(event)) return null as T
   return redactDeep(event) as T
 }
 

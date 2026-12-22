@@ -1,0 +1,79 @@
+name: Test Suite
+
+# The vitest suite runs on every push to master and every pull request, so a
+# broken form route, CSP guard or agent-log classifier shows red before it ships.
+#
+# Born 2026-12-21 (Site Update), a copy of sidequesthq's test-suite.yml. Before
+# this file only Vercel's prebuild ran the two guard files (npm run test:guards)
+# and nothing ran the full suite on a pull request here. Baseline on the
+# Site Update branch: 27 files, 302 tests, all passed.
+#
+# This check reports and does not block. A red run on master or a manual run
+# opens one GitHub issue (deduplicated on the test-suite label), the same alarm
+# Live Nets uses. A red pull request shows on the pull request itself and opens
+# no issue. The workflow holds no secrets.
+#
+# Node 24 matches the Vercel project's build runtime (nodeVersion 24.x).
+# Manual run: gh workflow run test-suite.yml
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write # opens or comments on the one test-suite issue when master goes red
+
+concurrency:
+  group: test-suite-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  vitest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, pinned by SHA (Kingdom Security ASI04)
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0, pinned by SHA (Kingdom Security ASI04)
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Run the suite
+        shell: bash
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee suite.log
+
+      - name: Open or update the alarm issue
+        if: (failure() || cancelled()) && github.event_name != 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TITLE="Test suite failed on ${{ github.ref_name }}"
+          BODY_FILE=body.md
+          {
+            echo "The vitest suite failed on ${{ github.ref_name }} at ${{ github.sha }} ($(date -u +%Y-%m-%dT%H:%MZ), event: ${{ github.event_name }})."
+            echo
+            echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo
+            echo '```'
+            if [ -f suite.log ]; then sed 's/\x1b\[[0-9;]*m//g' suite.log | grep -v '^::' | grep -E 'FAIL|AssertionError|Test Files|Tests ' | tail -n 40; else echo "No suite log: the run stopped before the suite."; fi
+            echo '```'
+          } > "$BODY_FILE"
+          gh label create test-suite --color B60205 --description "The vitest suite failed outside a pull request" --force >/dev/null 2>&1 || true
+          EXISTING=$(gh issue list --label test-suite --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body-file "$BODY_FILE"
+          else
+            gh issue create --title "$TITLE" --label test-suite --body-file "$BODY_FILE"
+          fi
