@@ -1,6 +1,6 @@
 # Security: Infinite Game OS
 
-Last checked: 2026-04-10
+Last checked: 2026-12-21 (the CSP statements against `src/lib/csp.ts`)
 
 ## Active Security Measures
 
@@ -10,7 +10,7 @@ Last checked: 2026-04-10
   - `Referrer-Policy: strict-origin-when-cross-origin`
   - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
   - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
-  - `Content-Security-Policy`: strict from day one (no third-party scripts at launch)
+  - `Content-Security-Policy`: built in `src/lib/csp.ts`; third-party scripts limited to the PostHog and Umami analytics hosts
 
 ## CSP Configuration
 
@@ -21,12 +21,13 @@ default-src 'self';
 script-src 'self' 'unsafe-inline' https://us.i.posthog.com https://us-assets.i.posthog.com [NEXT_PUBLIC_UMAMI_URL];
 style-src 'self' 'unsafe-inline';
 img-src 'self' data: https:;
-font-src 'self' data: https://fonts.gstatic.com;
+font-src 'self' data:;
 connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com [NEXT_PUBLIC_UMAMI_URL];
 worker-src 'self' blob:;
 frame-ancestors 'none';
 base-uri 'self';
-form-action 'self'
+form-action 'self';
+object-src 'none'
 ```
 
 ### Nonce routes (option A, 2026-10-25)
@@ -70,11 +71,11 @@ The `connect-src`, `script-src`, and possibly `frame-src` directives must be exp
 | CSP nonce or hash hardening | Partly done | Nonce policy live on the four dynamic preference and unsubscribe routes (2026-10-25). Static and SSG pages await a ruling: nonces turn them dynamic, hashes need an unsupported post-build step |
 | Subresource Integrity (SRI) | Deferred | For any CDN-loaded assets added in future |
 
-## No Third-Party Scripts at Launch
+## Third-Party Scripts
 
-This site launches with zero third-party scripts: no HubSpot, no analytics, no embeds.
-This is intentional. The site is a knowledge node. If tracking or forms are added later,
-revisit CSP before deployment.
+The site launched with zero third-party scripts. It now loads two, both analytics: PostHog
+(`us.i.posthog.com` and its assets host) and Umami (the host in `NEXT_PUBLIC_UMAMI_URL`).
+No embeds and no HubSpot. Any further script or embed updates the CSP before deployment.
 
 ## Dependency Sprint Cadence
 

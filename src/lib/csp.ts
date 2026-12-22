@@ -55,6 +55,10 @@ export function contentSecurityPolicy(nonce?: string): string {
     "default-src 'self'",
     `script-src ${["'self'", inline, POSTHOG_HOST, POSTHOG_ASSETS, UMAMI_URL].filter(Boolean).join(' ')}`,
     "style-src 'self' 'unsafe-inline'",
+    // img-src stays open to https: by choice (Site Update 2026-12-21). A live read
+    // of all 140 sitemap pages found images from this origin only. PostHog
+    // surveys and its toolbar draw images from hosts no page names, and only a
+    // browser run can list those. Narrow this once that run exists.
     "img-src 'self' data: https:",
     // next/font/google self-hosts at build time, so no font host is named.
     "font-src 'self' data:",

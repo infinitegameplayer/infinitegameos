@@ -587,6 +587,94 @@ async function checkApexRedirect() {
   }
 }
 
+// The header's eye, as a net (Site Update 2026-12-21, coverage rotation). Every
+// check above reads what a crawler gets; none read the security headers the live
+// origin sends, so a next.config.ts edit that dropped HSTS or the CSP would have
+// passed every run. A GET, never a HEAD, since a host may answer HEAD otherwise.
+// X-Frame-Options and frame-ancestors differ by site, so they are held to a safe
+// set rather than one value.
+const SECURITY_HEADER_RULES = [
+  ['strict-transport-security', (v) => Number((v.match(/max-age=(\d+)/) || [])[1] || 0) >= 31536000 && /includesubdomains/i.test(v), 'max-age of a year or more with includeSubDomains'],
+  ['x-content-type-options', (v) => v.trim().toLowerCase() === 'nosniff', 'nosniff'],
+  ['referrer-policy', (v) => !/unsafe-url|no-referrer-when-downgrade/i.test(v), 'set, never unsafe-url'],
+  ['x-frame-options', (v) => /^(deny|sameorigin)$/i.test(v.trim()), 'DENY or SAMEORIGIN'],
+  ['permissions-policy', (v) => ['camera=()', 'microphone=()', 'geolocation=()'].every((t) => v.includes(t)), 'camera, microphone and geolocation off'],
+]
+
+function securityHeaderViolations(get) {
+  const v = []
+  for (const [header, ok, want] of SECURITY_HEADER_RULES) {
+    const value = get(header)
+    if (!value) v.push(`${header} missing (expected ${want})`)
+    else if (!ok(value)) v.push(`${header}: ${value} (expected ${want})`)
+  }
+  const csp = get('content-security-policy')
+  if (!csp) return [...v, 'content-security-policy missing']
+  const d = new Map(
+    csp
+      .split(';')
+      .map((p) => p.trim().split(/\s+/))
+      .filter((p) => p[0])
+      .map(([k, ...s]) => [k.toLowerCase(), s])
+  )
+  const expect = (directive, source) => {
+    if (!(d.get(directive) || []).includes(source)) v.push(`CSP ${directive} lacks ${source}`)
+  }
+  expect('default-src', "'self'")
+  expect('object-src', "'none'")
+  expect('base-uri', "'self'")
+  expect('form-action', "'self'")
+  if (!d.has('frame-ancestors')) v.push('CSP frame-ancestors missing')
+  else if (d.get('frame-ancestors').includes('*')) v.push('CSP frame-ancestors allows *')
+  for (const directive of ['script-src', 'connect-src', 'frame-src']) {
+    const sources = d.get(directive) || []
+    for (const wide of ['*', 'https:', 'http:', "'unsafe-eval'"]) {
+      if (sources.includes(wide)) v.push(`CSP ${directive} allows ${wide}`)
+    }
+  }
+  return v
+}
+
+async function checkSecurityHeaders(base) {
+  // Control first: a planted good set must pass, and a planted set with no HSTS,
+  // no object-src and an open script-src must fail on each, so a clean live read
+  // means the headers held, never that the checker went blind.
+  const good = {
+    'strict-transport-security': 'max-age=63072000; includeSubDomains; preload',
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'x-frame-options': 'DENY',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+    'content-security-policy':
+      "default-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+  }
+  const bad = {
+    ...good,
+    'strict-transport-security': undefined,
+    'content-security-policy':
+      "default-src 'self'; script-src 'self' https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+  }
+  const control = { name: 'security header detector control', violations: [] }
+  const goodV = securityHeaderViolations((h) => good[h])
+  const badV = securityHeaderViolations((h) => bad[h])
+  if (goodV.length) control.violations.push(`a planted good set failed: ${goodV.join('; ')}`)
+  for (const needle of ['strict-transport-security missing', "object-src lacks 'none'", 'script-src allows https:']) {
+    if (!badV.some((x) => x.includes(needle))) control.violations.push(`a planted fault went unseen: ${needle}`)
+  }
+  const name = 'security headers on / (GET)'
+  try {
+    const res = await fetch(`${base}/`, { redirect: 'manual', headers: { 'User-Agent': UA } })
+    const violations =
+      res.status === 200
+        ? securityHeaderViolations((h) => res.headers.get(h))
+        : [`HTTP ${res.status} from ${base}/ (expected 200)`]
+    await res.body?.cancel()
+    return [control, { name, violations }]
+  } catch (err) {
+    return [control, { name, violations: [`fetch error: ${err.message}`] }]
+  }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2))
   if (args.help) {
@@ -603,6 +691,7 @@ async function main() {
   results.push(await checkRobotsSitemapDirective(base))
   results.push(...(await checkRobotsRules(base)))
   results.push(await checkApexRedirect())
+  results.push(...(await checkSecurityHeaders(base)))
   results.push(await checkStaticFile(base, '/llms.txt', sanityLlms))
   results.push(await checkStaticFile(base, '/llms-full.txt', sanityLlmsFull))
   results.push(await checkLlmsFullCoversUpdates(base))

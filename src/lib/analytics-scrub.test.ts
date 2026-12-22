@@ -92,4 +92,14 @@ describe('scrubAnalyticsEvent', () => {
     const snapshot = { event: '$snapshot', properties: { $snapshot_data: [{ data: { href: 'https://www.example.org/' } }] } }
     expect(scrubAnalyticsEvent(snapshot)).toBe(snapshot)
   })
+
+  it('drops the Safe Links scanner rejection and keeps every other exception', () => {
+    const scanner = 'Non-Error promise rejection captured with value: Object Not Found Matching Id:3, MethodName:update, ParamCount:4'
+    expect(scrubAnalyticsEvent({ event: '$exception', properties: { $exception_list: [{ type: 'UnhandledRejection', value: scanner }] } })).toBeNull()
+    expect(scrubAnalyticsEvent({ event: '$exception', properties: { $exception_values: [scanner] } })).toBeNull()
+    const real = { event: '$exception', properties: { $exception_list: [{ type: 'Error', value: 'Failed to load Stripe.js' }] } }
+    expect(scrubAnalyticsEvent(real)).toEqual(real)
+    const pageview = { event: '$pageview', properties: { $current_url: 'https://www.example.org/', note: scanner } }
+    expect(scrubAnalyticsEvent(pageview)).toEqual(pageview)
+  })
 })
