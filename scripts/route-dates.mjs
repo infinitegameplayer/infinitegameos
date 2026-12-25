@@ -74,11 +74,27 @@ function localImports(file) {
   return out
 }
 
+// Commits that changed an imported module without changing any listed page
+// (scripts/route-dates-ignore.json). Ported from sidequesthq 2026-12-25; the
+// list starts empty here.
+const IGNORE_FILE = join(ROOT, 'scripts', 'route-dates-ignore.json')
+const ignored = new Map(
+  (existsSync(IGNORE_FILE) ? JSON.parse(readFileSync(IGNORE_FILE, 'utf8')).commits : [])
+    .map(c => [c.commit, new Set(c.files)]),
+)
+
 function dateFor(files) {
   if (files.some(f => dirty.has(f))) return new Date().toISOString()
-  const iso = git('log', '-1', '--format=%cI', '--', ...files)
-  if (!iso) throw new Error(`no commit found for ${files.join(', ')}`)
-  return new Date(iso).toISOString()
+  // Newest first: each commit's id and date, then the route's files it touched.
+  const log = git('log', '--format=@%H %cI', '--name-only', '--', ...files)
+  for (const block of log.split('@').filter(Boolean)) {
+    const [head, ...touched] = block.trim().split('\n').map(s => s.trim()).filter(Boolean)
+    const [sha, iso] = head.split(' ')
+    const skip = ignored.get(sha)
+    if (skip && touched.every(f => skip.has(f))) continue
+    return new Date(iso).toISOString()
+  }
+  throw new Error(`no commit found for ${files.join(', ')}`)
 }
 
 const dates = {}

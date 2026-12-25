@@ -16,6 +16,16 @@ import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server
 import { contentSecurityPolicy, generateNonce, isNonceRoute } from '@/lib/csp'
 import { logPageRequest } from '@/lib/agent-log/writer'
 
+// Every page answers in HTML or markdown depending on Accept, so a cache has to
+// key on it. next.config.ts sets Vary: Accept too, but Next writes its own Vary
+// over that value on a prerendered page, and only a header set here is kept
+// beside it.
+function pass(init?: Parameters<typeof NextResponse.next>[0]) {
+  const response = NextResponse.next(init)
+  response.headers.append('Vary', 'Accept')
+  return response
+}
+
 export function proxy(request: NextRequest, event?: NextFetchEvent) {
   try {
     logPageRequest(request, event)
@@ -24,7 +34,7 @@ export function proxy(request: NextRequest, event?: NextFetchEvent) {
   }
 
   if (!isNonceRoute(request.nextUrl.pathname)) {
-    return NextResponse.next()
+    return pass()
   }
 
   const policy = contentSecurityPolicy(generateNonce())
@@ -33,7 +43,7 @@ export function proxy(request: NextRequest, event?: NextFetchEvent) {
   const requestHeaders = new Headers(request.headers)
   requestHeaders.set('Content-Security-Policy', policy)
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } })
+  const response = pass({ request: { headers: requestHeaders } })
   response.headers.set('Content-Security-Policy', policy)
   return response
 }
