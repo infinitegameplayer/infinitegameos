@@ -13,10 +13,34 @@ import { FEED_TYPES } from '@/lib/metadata'
 
 const URL = 'https://www.infinitegameos.io/privacy'
 
+const DESCRIPTION =
+  'What infinitegameos.io collects, why and where it goes: the Updates list, the Your AI’s Charter signup and site analytics.'
+
 export const metadata: Metadata = {
   title: 'Privacy',
-  description: 'What infinitegameos.io collects, why and where it goes: the Updates list, the Your AI’s Charter signup and site analytics.',
-  alternates: { canonical: URL, types: { ...FEED_TYPES } },
+  description: DESCRIPTION,
+  openGraph: {
+    type: 'website',
+    siteName: 'Infinite Game OS',
+    locale: 'en_US',
+    title: 'Privacy',
+    description: DESCRIPTION,
+    url: URL,
+    images: ['/opengraph-image'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['/twitter-image'],
+    title: 'Privacy',
+    description: DESCRIPTION,
+  },
+  alternates: {
+    canonical: URL,
+    types: {
+      ...FEED_TYPES,
+      'text/markdown': 'https://www.infinitegameos.io/markdown/privacy',
+    },
+  },
 }
 
 const sections = [

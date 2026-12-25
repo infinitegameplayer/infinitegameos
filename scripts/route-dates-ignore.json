@@ -1,0 +1,4 @@
+{
+  "what": "Commits that touched a module a page imports without changing what any page in the sitemap shows. scripts/route-dates.mjs skips a commit for a route when every one of that route's files the commit touched is listed here for it, so the sitemap date stays the date of the page's last real change. A commit id is the full 40 characters. Add an entry only for a change no listed page renders, with its reason.",
+  "commits": []
+}
