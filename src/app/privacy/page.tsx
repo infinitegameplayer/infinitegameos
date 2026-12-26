@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { AnalyticsChoice } from '@/components/AnalyticsChoice'
 import { FEED_TYPES } from '@/lib/metadata'
 
 // Privacy for infinitegameos.io. King-directed 2026-09-29 with the Charter
@@ -65,6 +66,13 @@ const sections = [
     ],
   },
   {
+    h: 'Your choice',
+    p: [
+      'You can turn analytics off here. That stops Umami and PostHog in this browser and clears the identifier and the note of how you first arrived. It doesn’t reach what was recorded before. If your browser sends Global Privacy Control, analytics is already off.',
+      'The choice stays in this browser and covers this site. lanebelone.com and sidequesthq.co each have their own switch. The short server record described above keeps running, since it holds no name or email.',
+    ],
+  },
+  {
     h: 'Leaving',
     p: [
       'Every email carries an unsubscribe link, and the preferences page lets you choose what you receive. To have your details removed entirely, write to the address below.',
@@ -115,6 +123,7 @@ export default function PrivacyPage() {
               {s.p.map((para, i) => (
                 <p key={i}>{para}</p>
               ))}
+              {s.h === 'Your choice' && <AnalyticsChoice />}
             </section>
           ))}
           <h2>Contact</h2>

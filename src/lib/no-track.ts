@@ -1,3 +1,5 @@
+import { isAnalyticsOff } from '@/lib/visitor-choice'
+
 // Routes and hosts that must carry no analytics and no pixels. The preference
 // center is a privacy surface: its entry URL holds the subscriber email and a
 // live signed token, so no pageview, session recording, pixel or click tracker
@@ -80,6 +82,8 @@ function isScannerRejection(event: { event?: string; properties?: unknown }): bo
 }
 
 export function scrubAnalyticsEvent<T extends { event?: string } | null>(event: T): T {
+  // a tab opened before the visitor said no stops sending, replay included
+  if (isAnalyticsOff()) return null as T
   if (!event || event.event === '$snapshot') return event
   if (isScannerRejection(event)) return null as T
   return redactDeep(event) as T

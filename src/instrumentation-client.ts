@@ -19,6 +19,7 @@ import posthog from 'posthog-js'
 import { initBotId } from 'botid/client/core'
 import { isNoTrackPath, isNonPublicHost, carriesPrivateParams, scrubAnalyticsEvent } from '@/lib/no-track'
 import { BOTID_PROTECTED } from '@/lib/botid-routes'
+import { forgetVisit, isAnalyticsOff } from '@/lib/visitor-choice'
 
 // Vercel BotID attaches its browser signal to this site's form, checkout and
 // preference routes (each site's list lives in src/lib/botid-routes.ts, so
@@ -27,11 +28,16 @@ import { BOTID_PROTECTED } from '@/lib/botid-routes'
 // not analytics (Site Defensibility Read 2026-10-25).
 initBotId({ protect: BOTID_PROTECTED })
 
+// A visitor who turned analytics off, or whose browser sends Global Privacy
+// Control, gets no PostHog and keeps nothing from an earlier visit.
+const analyticsOff = isAnalyticsOff()
+if (analyticsOff) forgetVisit()
+
 // Privacy surfaces (the preference center) never initialize analytics. The
 // entry URL carries a live signed token, so PostHog must not start here.
 // Development servers and Vercel deployment URLs were writing pageviews into
 // the production project, so a local session counted as a visitor.
-if (!isNoTrackPath(window.location.pathname) && !isNonPublicHost(window.location.hostname)) {
+if (!analyticsOff && !isNoTrackPath(window.location.pathname) && !isNonPublicHost(window.location.hostname)) {
   posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
     api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com',
     person_profiles: 'identified_only',

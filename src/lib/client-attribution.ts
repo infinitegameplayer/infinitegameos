@@ -4,6 +4,8 @@
 // the captured keys plus `ts` (milliseconds since the epoch). Every storage
 // read and write is wrapped: a throwing or missing storage never throws out.
 
+import { isAnalyticsOff } from '@/lib/visitor-choice'
+
 export const FIRST_TOUCH_KEY = 'first_touch'
 export const FIRST_TOUCH_TTL_MS = 365 * 24 * 60 * 60 * 1000
 
@@ -123,6 +125,7 @@ export function readFirstTouch(now: number = Date.now()): FirstTouch {
  * touch and is carried over in place of the current visit.
  */
 export function rememberFirstTouch(ft: FirstTouch, now: number = Date.now()): void {
+  if (isAnalyticsOff()) return
   if (readKept(now)) return
   const source = sanitize(readSession() ?? toStrings(ft))
   if (!Object.keys(source).length) return
