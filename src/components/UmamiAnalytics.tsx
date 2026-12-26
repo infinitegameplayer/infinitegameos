@@ -4,6 +4,7 @@ import Script from 'next/script'
 import { usePathname } from 'next/navigation'
 import { useSyncExternalStore } from 'react'
 import { isAutomatedBrowser, isNoTrackPath, isNonPublicHost } from '@/lib/no-track'
+import { isAnalyticsOff } from '@/lib/visitor-choice'
 
 // Umami pageview script, gated off privacy routes and off non-public hosts. The
 // preference center entry URL carries the subscriber email and a live token, so
@@ -13,9 +14,10 @@ import { isAutomatedBrowser, isNoTrackPath, isNonPublicHost } from '@/lib/no-tra
 // snapshot of false, so the server render and the first client render agree
 // and the real host is read once hydration completes. This replaces the
 // setState-in-effect form, which react-hooks 7 flags. Automated browsers are
-// gated the same way, so Umami counts the readers PostHog counts.
+// gated the same way, so Umami counts the readers PostHog counts. A visitor who
+// said no to analytics is gated here too.
 const subscribeToNothing = () => () => {}
-const readPublicHost = () => !isNonPublicHost(window.location.hostname) && !isAutomatedBrowser()
+const readPublicHost = () => !isNonPublicHost(window.location.hostname) && !isAutomatedBrowser() && !isAnalyticsOff()
 const serverPublicHost = () => false
 
 export function UmamiAnalytics() {
