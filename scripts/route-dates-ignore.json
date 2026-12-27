@@ -1,4 +1,10 @@
 {
   "what": "Commits that touched a module a page imports without changing what any page in the sitemap shows. scripts/route-dates.mjs skips a commit for a route when every one of that route's files the commit touched is listed here for it, so the sitemap date stays the date of the page's last real change. A commit id is the full 40 characters. Add an entry only for a change no listed page renders, with its reason.",
-  "commits": []
+  "commits": [
+    {
+      "commit": "c98df65dbd107281852f7f5bb58043be46df0f22",
+      "files": ["src/lib/identity.ts", "src/lib/thread-resolve.ts"],
+      "why": "The house weave named The Alive Life in the bio line and reworded the Charter card. The home page and /game-theory import these modules and read the same word for word against the live site (compared 2026-12-27). Every page the weave changed keeps the date through its own file."
+    }
+  ]
 }

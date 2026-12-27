@@ -37,7 +37,7 @@ const STANDALONE: Record<string, { title: string; description: string }> = {
   '/charter': {
     title: "Your AI's Charter: a CLAUDE.md for how Claude works with you",
     description:
-      'A free, open CLAUDE.md for how Claude works with you, not just your code. What your AI runs on its own, what it asks you first and how it acts in your name.',
+      'A free, open CLAUDE.md for how Claude works with you, in code and beyond it. What your AI runs on its own, what it asks you first and how it acts in your name.',
   },
   '/sovereign-ecosystem': {
     title: 'Sovereign Ecosystem. Obsidian + Claude Code Workspace Template',

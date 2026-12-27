@@ -1,6 +1,6 @@
 <!--
 Your AI's Charter. Version 1.0, 2026-09-29.
-A CLAUDE.md for how Claude works with you, not just your code.
+A free, open CLAUDE.md for how Claude works with you, in code and beyond it.
 Latest version and changelog: https://www.infinitegameos.io/charter
 
 For you, the person. Fill in the [brackets] under "Me in Four Lines" and adjust

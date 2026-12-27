@@ -216,7 +216,7 @@ export default function InfiniteGamePage() {
                 moment feels exciting and true to you, is always present. The variable is what the
                 human follows. Following Aliveness is how the Infinite Game keeps
                 playing. Following the conditioned script, the inherited &ldquo;this is
-                how it&apos;s supposed to be done,&rdquo; is finite-game strategy
+                how it is supposed to be done,&rdquo; is finite-game strategy
                 mistaken for living.
               </p>
               <p>
@@ -242,7 +242,7 @@ export default function InfiniteGamePage() {
                 hold the intent and delegate the execution to agents. This is the
                 Pioneer&apos;s territory. The Pioneer is someone at the edge of their
                 own discovery, with the courage and aliveness to go after it and the
-                humility to know they&apos;re always mid-journey.
+                humility to know they are always mid-journey.
               </p>
             </SectionReveal>
 

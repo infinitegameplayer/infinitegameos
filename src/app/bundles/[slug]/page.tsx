@@ -259,7 +259,7 @@ export default async function BundlePage({ params }: PageProps) {
           <SectionReveal>
             <div style={{ marginBottom: '3rem' }}>
               <p className="label" style={{ marginBottom: '1.25rem' }}>
-                What&apos;s inside
+                What is inside
               </p>
               <div
                 style={{

@@ -110,8 +110,8 @@ export default function TheOsPage() {
         lineHeight: 1.7,
       }}
     >
-      A structured operating system for practitioners who have chosen an
-      infinite game.
+      A structured operating system for practitioners who have chosen the
+      Infinite Game.
     </p>
   )
 
