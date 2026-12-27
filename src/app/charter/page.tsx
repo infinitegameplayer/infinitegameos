@@ -18,7 +18,7 @@ import CopyButton from '@/components/CopyButton'
 const URL = 'https://www.infinitegameos.io/charter'
 const TITLE = "Your AI's Charter: a CLAUDE.md for how Claude works with you"
 const DESCRIPTION =
-  'A free, open CLAUDE.md for how Claude works with you, not just your code. What your AI runs on its own, what it asks you first and how it acts in your name. Tested against a control, with an optional Claude Code hook that enforces it.'
+  'A free, open CLAUDE.md for how Claude works with you, in code and beyond it. What your AI runs on its own, what it asks you first and how it acts in your name. Tested against a control, with an optional Claude Code hook that enforces it.'
 const REPO_URL = 'https://github.com/infinitegameplayer/your-ais-charter'
 
 const FILE_TEXT = readFileSync(path.join(process.cwd(), 'public', 'charter', 'CLAUDE.md'), 'utf8')
@@ -212,7 +212,7 @@ export default function CharterPage() {
                 marginBottom: '1rem',
               }}
             >
-              A CLAUDE.md for how Claude works with you, not just your code.
+              A free, open CLAUDE.md for how Claude works with you, in code and beyond it.
             </p>
             <p
               style={{

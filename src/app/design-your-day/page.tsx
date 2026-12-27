@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { FEED_TYPES } from '@/lib/metadata'
 import Link from 'next/link'
 import SectionReveal from '@/components/SectionReveal'
+import { UpdatesLetter } from '@/components/LabThread'
 import InteriorArt from '@/components/design/InteriorArt'
 import SkyWord from '@/components/design/SkyWord'
 import { designYourDayFaqs } from '@/lib/page-data'
@@ -316,6 +317,8 @@ export default function DesignYourDayPage() {
               </Link>
             </div>
           </SectionReveal>
+
+          <UpdatesLetter />
         </div>
       </article>
     </>

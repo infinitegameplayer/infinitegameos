@@ -57,7 +57,7 @@ const faqSchema = {
       name: 'What is natural law?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: "Natural law is the pre-existing order that holds regardless of what any legislature or institution declares. In sovereign life design, it names three operating principles: do no harm, take full responsibility and move by conscious consent. They're not rules imposed from outside. They're the conditions under which genuine sovereignty operates.",
+        text: "Natural law is the pre-existing order that holds regardless of what any legislature or institution declares. In sovereign life design, it names three operating principles: do no harm, take full responsibility and move by conscious consent. They are not rules imposed from outside. They are the conditions under which genuine sovereignty operates.",
       },
     },
     {
@@ -65,7 +65,7 @@ const faqSchema = {
       name: 'How does natural law relate to the Infinite Game?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: "Natural law is the Infinite Game in its most essential form. The Infinite Game is played to keep playing, no endpoint, no authority that can declare it over. Natural law operates the same way. It doesn't expire. It's not repealed. The sovereign practitioner recognizes natural law and the Infinite Game as the same orientation at different scales: one describes the game of existence, the other describes the ground all games are nested inside.",
+        text: "Natural law is the Infinite Game in its most essential form. The Infinite Game is played to keep playing, no endpoint, no authority that can declare it over. Natural law operates the same way. It does not expire. It is not repealed. The sovereign practitioner recognizes natural law and the Infinite Game as the same orientation at different scales: one describes the game of existence, the other describes the ground all games are nested inside.",
       },
     },
     {
@@ -81,7 +81,7 @@ const faqSchema = {
       name: 'What is the public and private distinction in sovereign life design?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: "The public domain operates under statutory and commercial systems. The private domain operates under personal contract, trust and chosen agreement. Sovereign life design includes becoming aware of which domain any given interaction belongs to and choosing how to engage consciously. This isn't a rejection of public systems. It's the awareness that you have more range of choice in navigating them than default conditioning suggests.",
+        text: "The public domain operates under statutory and commercial systems. The private domain operates under personal contract, trust and chosen agreement. Sovereign life design includes becoming aware of which domain any given interaction belongs to and choosing how to engage consciously. This is not a rejection of public systems. It is the awareness that you have more range of choice in navigating them than default conditioning suggests.",
       },
     },
     {
@@ -89,7 +89,7 @@ const faqSchema = {
       name: 'What is Joyful Sovereignty?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: "Joyful Sovereignty is the compass state of the sovereign practitioner, the orientation that arrives when fear of inherited systems transforms into clarity about what was always optional. It's not the absence of challenge. It's the lightness of knowing that the game you're playing is one you've chosen. Power from this place doesn't perform or prove. It emanates.",
+        text: "Joyful Sovereignty is the compass state of the sovereign practitioner, the orientation that arrives when fear of inherited systems transforms into clarity about what was always optional. It is not the absence of challenge. It is the lightness of knowing that the game you are playing is one you have chosen. Power from this place does not perform or prove. It emanates.",
       },
     },
     {
@@ -183,13 +183,13 @@ export default function SovereigntyPage() {
                 should govern this life?
               </p>
               <p>
-                The question isn&apos;t how to optimize within the existing
+                The question is not how to optimize within the existing
                 structure. The question is whether the structure itself serves
-                the life you&apos;re trying to build.
+                the life you are trying to build.
               </p>
               <p>
                 The ground beneath this practice is natural law. Three
-                operating principles that hold whether or not you&apos;ve named
+                operating principles that hold whether or not you have named
                 them: do no harm, take full responsibility and move by consent.
               </p>
             </SectionReveal>
@@ -197,19 +197,19 @@ export default function SovereigntyPage() {
             <SectionReveal delay={80}>
               <h2>Natural law: the ground beneath the practice</h2>
               <p>
-                Natural law isn&apos;t a legal system. It&apos;s not a
-                philosophy course. It&apos;s the order that exists before any
+                Natural law is not a legal system. It is not a
+                philosophy course. It is the order that exists before any
                 legislature convenes.
               </p>
               <p>
-                The Infinite Game operates at this level. It doesn&apos;t
-                expire. It&apos;s not repealed. It doesn&apos;t require
+                The Infinite Game operates at this level. It does not
+                expire. It is not repealed. It does not require
                 anyone&apos;s approval to be real. Natural law is the Infinite
                 Game expressed at its most essential: the universal game that
                 all other games are nested inside.
               </p>
               <p>
-                Statutory law is different. It&apos;s man-made, finite in
+                Statutory law is different. It is man-made, finite in
                 nature and participatory. A legislature writes it. A system
                 enforces it. And crucially, it requires your conscious
                 participation to bind you. Most people treat statutory systems
@@ -226,7 +226,7 @@ export default function SovereigntyPage() {
                 your work.
               </p>
               <p>
-                This isn&apos;t a rejection of existing systems. It&apos;s the
+                This is not a rejection of existing systems. It is the
                 awareness that expands your range of choice within them.
               </p>
             </SectionReveal>
@@ -243,14 +243,14 @@ export default function SovereigntyPage() {
                 You may operate through corporations, trusts, associations or
                 other legal vehicles. You may navigate public systems, sign
                 contracts and participate in commercial life. None of
-                that&apos;s a problem. The question is whether you&apos;re
-                doing it consciously, with full awareness of what you&apos;re
+                that is a problem. The question is whether you are
+                doing it consciously, with full awareness of what you are
                 agreeing to, or by default.
               </p>
               <p>
                 Sovereignty with consent is the practice. What am I signing?
                 What am I agreeing to? What does this contract actually say?
-                These aren&apos;t paranoid questions. They&apos;re the
+                These are not paranoid questions. They are the
                 questions of someone who takes their own authority seriously.
               </p>
               <p>
@@ -265,13 +265,13 @@ export default function SovereigntyPage() {
             <SectionReveal delay={200}>
               <h2>The Living Axis: three architectures</h2>
               <p>
-                Sovereign life design isn&apos;t a single practice. It&apos;s
+                Sovereign life design is not a single practice. It is
                 three architectures working together.
               </p>
               <p>
                 <strong>Inner mastery.</strong> Your values, your fears, your
                 capacities, your patterns. The inner work that makes everything
-                else possible. You can&apos;t build coherent outer structures
+                else possible. You cannot build coherent outer structures
                 from an incoherent inner state.
               </p>
               <p>
@@ -284,7 +284,7 @@ export default function SovereigntyPage() {
               <p>
                 <strong>Strategic execution.</strong> How you engage the world.
                 Your partnerships, your projects and your presence in the
-                commercial domain. Not reactivity to whatever&apos;s in front
+                commercial domain. Not reactivity to whatever is in front
                 of you. Deliberate engagement on your own terms.
               </p>
               <p>
@@ -303,30 +303,30 @@ export default function SovereigntyPage() {
                 sovereign life design.
               </p>
               <p>
-                Embodiment isn&apos;t spiritual decoration. It&apos;s the felt
+                Embodiment is not spiritual decoration. It is the felt
                 quality of operating in alignment. When your values, your
-                decisions and your daily life are coherent, there&apos;s a
+                decisions and your daily life are coherent, there is a
                 physical quality to that. Something settles. The body registers
                 it before the mind names it.
               </p>
               <p>
-                The inverse is equally real. When you&apos;re performing rather
-                than choosing, complying rather than consenting, there&apos;s a
+                The inverse is equally real. When you are performing rather
+                than choosing, complying rather than consenting, there is a
                 different physical quality. A friction without a name. A weight
                 that makes the day feel like it belongs to someone else.
               </p>
               <p>
                 Sovereign life design treats embodiment as infrastructure. The
-                felt sense of alignment isn&apos;t an aspiration. It&apos;s a
+                felt sense of alignment is not an aspiration. It is a
                 navigation instrument available in every moment, a signal
-                telling you whether you&apos;re in your own game or someone
+                telling you whether you are in your own game or someone
                 else&apos;s.
               </p>
             </SectionReveal>
 
             <SectionReveal delay={320}>
               <h2>Joyful Sovereignty: the compass state</h2>
-              <p>Sovereignty can feel heavy. That&apos;s not an accident.</p>
+              <p>Sovereignty can feel heavy. That is not an accident.</p>
               <p>
                 Most people were conditioned to hand their sovereignty over, to
                 institutions, to systems, to the ambient expectations of
@@ -338,23 +338,23 @@ export default function SovereigntyPage() {
               </p>
               <p>Joyful Sovereignty, a way of playing the Infinite Game from within: purposeful, playful and free, is what arrives when that fear transforms into clarity.</p>
               <p>
-                It&apos;s not the absence of seriousness. It&apos;s the
+                It is not the absence of seriousness. It is the
                 lightness that comes when the distinction becomes visible,
-                between what you&apos;ve chosen and what was inherited, and you
+                between what you have chosen and what was inherited, and you
                 realize that the inherited game was always optional. You were
                 always free to decide differently. The fear was the obstacle,
                 not the reality.
               </p>
               <p>
-                Power from this place doesn&apos;t perform. It doesn&apos;t
+                Power from this place does not perform. It does not
                 need to earn its way to the result, wear a mask or demonstrate
-                anything to anyone. It emanates. You decide what&apos;s true
+                anything to anyone. It emanates. You decide what is true
                 for you and you move. From beingness, not from strategy. From
                 sovereignty, not from anxiety.
               </p>
               <p>
                 The Infinite Game played from this orientation has a particular
-                quality. The music you make when you&apos;ve stopped wondering
+                quality. The music you make when you have stopped wondering
                 whether the audience approves. Clear. Grounded. Genuinely
                 yours.
               </p>
@@ -364,14 +364,14 @@ export default function SovereigntyPage() {
               <h2>The Kingdom model</h2>
               <p>
                 Lane&apos;s personal operating system is called the Kingdom.
-                It&apos;s a sovereign creative operating system: a governance
+                It is a sovereign creative operating system: a governance
                 structure, a set of codices and protocols, a council of
                 advisors (some human, some AI) and a knowledge management
                 architecture built in Obsidian and managed through a network of
                 AI agents.
               </p>
               <p>
-                The Kingdom isn&apos;t a productivity tool. It&apos;s a
+                The Kingdom is not a productivity tool. It is a
                 sovereignty structure. It manages relationships, projects,
                 values, creative output, financial strategy and the ongoing
                 practice of living intentionally at a high level of coherence.
@@ -392,7 +392,7 @@ export default function SovereigntyPage() {
                 clearest layer of your own vision.
               </p>
               <p>
-                This doesn&apos;t mean ignoring the market or the audience. It
+                This does not mean ignoring the market or the audience. It
                 means bringing your creative authority into contact with the
                 world from a position of sovereignty rather than anxiety.
               </p>
@@ -415,8 +415,8 @@ export default function SovereigntyPage() {
                 Natural law is the pre-existing order that holds regardless of
                 what any legislature or institution declares. In sovereign life
                 design, it names three operating principles: do no harm, take
-                full responsibility and move by conscious consent. They&apos;re
-                not rules imposed from outside. They&apos;re the conditions
+                full responsibility and move by conscious consent. They are
+                not rules imposed from outside. They are the conditions
                 under which genuine sovereignty operates.
               </p>
 
@@ -425,7 +425,7 @@ export default function SovereigntyPage() {
                 Natural law is the Infinite Game in its most essential form.
                 The Infinite Game is played to keep playing, no endpoint, no
                 authority that can declare it over. Natural law operates the
-                same way. It doesn&apos;t expire. It&apos;s not repealed. The
+                same way. It does not expire. It is not repealed. The
                 sovereign practitioner recognizes natural law and the Infinite
                 Game as the same orientation at different scales: one describes
                 the game of existence, the other describes the ground all games
@@ -451,8 +451,8 @@ export default function SovereigntyPage() {
                 systems. The private domain operates under personal contract,
                 trust and chosen agreement. Sovereign life design includes
                 becoming aware of which domain any given interaction belongs to
-                and choosing how to engage consciously. This isn&apos;t a
-                rejection of public systems. It&apos;s the awareness that you
+                and choosing how to engage consciously. This is not a
+                rejection of public systems. It is the awareness that you
                 have more range of choice in navigating them than default
                 conditioning suggests.
               </p>
@@ -462,9 +462,9 @@ export default function SovereigntyPage() {
                 Joyful Sovereignty is the compass state of the sovereign
                 practitioner, the orientation that arrives when fear of
                 inherited systems transforms into clarity about what was always
-                optional. It&apos;s not the absence of challenge. It&apos;s
-                the lightness of knowing that the game you&apos;re playing is
-                one you&apos;ve chosen. Power from this place doesn&apos;t
+                optional. It is not the absence of challenge. It is
+                the lightness of knowing that the game you are playing is
+                one you have chosen. Power from this place does not
                 perform or prove. It emanates.
               </p>
 

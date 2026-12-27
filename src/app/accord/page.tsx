@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { FEED_TYPES } from '@/lib/metadata'
 import Link from 'next/link'
 import SectionReveal from '@/components/SectionReveal'
+import { UpdatesLetter } from '@/components/LabThread'
 import InteriorArt from '@/components/design/InteriorArt'
 import SkyWord from '@/components/design/SkyWord'
 import { accordFaqs } from '@/lib/page-data'
@@ -350,7 +351,7 @@ export default function AccordPage() {
               <p>A blessing never demands. It simply offers its light.</p>
               <p>
                 If the seven commitments resonate, carry them into your work today.
-                You don&rsquo;t need permission. You don&rsquo;t need a framework.
+                You do not need permission. You do not need a framework.
                 The relationship begins at the level of how you show up.
               </p>
               <p style={{ fontStyle: 'italic' }}>
@@ -412,6 +413,8 @@ export default function AccordPage() {
               </Link>
             </div>
           </SectionReveal>
+
+          <UpdatesLetter />
         </div>
       </article>
     </>

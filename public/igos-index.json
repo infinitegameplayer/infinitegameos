@@ -43,7 +43,7 @@
       "id": "your-ais-charter",
       "url": "https://www.infinitegameos.io/charter",
       "title": "Your AI's Charter: a CLAUDE.md for how Claude works with you",
-      "description": "A free, open CLAUDE.md for how Claude works with you, not just your code. What your AI runs on its own, what it asks you first and how it acts in your name. Tested against a control, with an optional Claude Code hook that enforces it.",
+      "description": "A free, open CLAUDE.md for how Claude works with you, in code and beyond it. What your AI runs on its own, what it asks you first and how it acts in your name. Tested against a control, with an optional Claude Code hook that enforces it.",
       "repo": "https://github.com/infinitegameplayer/your-ais-charter",
       "download_zip": "https://github.com/infinitegameplayer/your-ais-charter/archive/refs/heads/main.zip",
       "raw_file": "https://www.infinitegameos.io/charter/CLAUDE.md",

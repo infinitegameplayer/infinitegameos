@@ -230,7 +230,7 @@ export default function CreatorBusinessWithoutPerformingPage() {
               <p>
                 The Pioneer in Infinite Game OS vocabulary, someone at the edge of
                 their own discovery, with the courage and aliveness to go after it and
-                the humility to know they&apos;re always mid-journey, is the
+                the humility to know they are always mid-journey, is the
                 practitioner who is choosing this model. They recognized that Joyful
                 Sovereignty, a way of playing the Infinite Game from within:
                 purposeful, playful and free, in a Creator business means designing

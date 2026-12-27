@@ -68,7 +68,7 @@ const sections = [
   {
     h: 'Your choice',
     p: [
-      'You can turn analytics off here. That stops Umami and PostHog in this browser and clears the identifier and the note of how you first arrived. It doesn’t reach what was recorded before. If your browser sends Global Privacy Control, analytics is already off.',
+      'You can turn analytics off here. That stops Umami and PostHog in this browser and clears the identifier and the note of how you first arrived. It does not reach what was recorded before. If your browser sends Global Privacy Control, analytics is already off.',
       'The choice stays in this browser and covers this site. lanebelone.com and sidequesthq.co each have their own switch. The short server record described above keeps running, since it holds no name or email.',
     ],
   },

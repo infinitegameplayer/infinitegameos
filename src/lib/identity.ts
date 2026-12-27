@@ -25,7 +25,7 @@ export const BIO_ONE_LINE =
   'Lane Belone is a writer on the Infinite Game, a former Green Beret and co-author of Unleash Your Humble Alpha.'
 
 export const BIO_THREE_LINES =
-  'Lane Belone is a writer on the Infinite Game, a former Green Beret and co-author of Unleash Your Humble Alpha. His work centers on the Infinite Player, the player underneath every role. At Side Quest HQ he builds The Alive Business and the playbooks, and at Infinite Game OS he keeps an open library of the ideas beneath them.'
+  'Lane Belone is a writer on the Infinite Game, a former Green Beret and co-author of Unleash Your Humble Alpha. His work centers on the Infinite Player, the player underneath every role. At Side Quest HQ he builds The Alive Life, The Alive Business and the playbooks, and at Infinite Game OS he keeps an open library of the ideas beneath them.'
 
 // Lane Belone is the master brand. These lines sit in every footer of the two
 // business sites and open each Organization description. They hold still.
