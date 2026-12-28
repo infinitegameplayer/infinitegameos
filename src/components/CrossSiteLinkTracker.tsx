@@ -103,6 +103,9 @@ export function CrossSiteLinkTracker() {
       const targetEl = e.target as HTMLElement | null
       const anchor = targetEl?.closest('a') as HTMLAnchorElement | null
       if (!anchor?.href) return
+      // A link inside a part marked private is nobody's event. The care note on
+      // /15-hour-week is one: a click there would say why the note was shown.
+      if (anchor.closest('.ph-no-capture')) return
 
       let url: URL
       try {

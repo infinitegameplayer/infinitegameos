@@ -46,7 +46,8 @@ describe('opening a place', () => {
   })
 
   it('passes on danger once and keeps no trace of it', async () => {
-    const t = town(async () => ({ ...GUITAR, sure: false, care: true }))
+    // Even when the reader also called it a guitar workshop.
+    const t = town(async () => ({ ...GUITAR, sure: true, care: true }))
     expect(await t.ask({ text: 'something heavy' })).toMatchObject({ ok: true, care: true, place: { kind: 'cottage' } })
     expect(JSON.stringify(t.store.rows) + t.lines.join()).not.toMatch(/care|heavy/)
   })

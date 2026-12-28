@@ -62,7 +62,7 @@ const sections = [
   {
     h: 'The 15-Hour Week',
     p: [
-      'When you answer the question on that page, your sentence goes to Claude, an AI made by Anthropic, which picks a kind of place and a short name for it. We do not store your sentence. We keep the place, its name, the time, which card brought you, if one did, and the short tag on the link you followed, if it had one. Your browser keeps a key to your place, so you can remove it. Anthropic deletes what it receives this way within 30 days, keeps what its safety systems flag for longer and does not train its models on it by default.',
+      'When you answer the question on that page, your sentence goes to Claude, an AI made by Anthropic, which picks a kind of place and a short name for it. It also checks that the sentence is fit to show as a place and whether the person writing may need help. We do not store your sentence or the answer to either check, and we do not make recordings of visits to that page. We keep the place, its name, the time, which card brought you, if one did, and the short tag on the link you followed, if it had one. Your browser keeps a key to your place, so you can remove it. Anthropic deletes what it receives this way within 30 days, keeps what its safety systems flag for longer and does not train its models on it by default.',
       'To keep the page from being flooded, we count answers for one day with a marker made from your IP address. The address itself is not stored, and the marker cannot be traced back once the day ends. The page is meant for people 13 and older. Removing a place takes it out of the town, and a picture already shared may stay in other apps for a while.',
     ],
   },

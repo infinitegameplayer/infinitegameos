@@ -2,6 +2,7 @@
 
 // The living part of the page: the question, the drawing, the card.
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from 'react'
+import posthog from 'posthog-js'
 import { VIA_TAG, type AnswerRefusal, type AnswerRequest, type AnswerResponse, type PublicPlace, type TownView } from '@/lib/town/contract'
 import { DOOR } from '@/lib/town/door'
 import { withArticle } from '@/lib/town/label'
@@ -36,6 +37,17 @@ export default function TownLiving({ lots, neighbor, cardId }: { lots: Lots; nei
   // A place opened a moment ago can be missing from a copy of the town that was
   // read just before it.
   const openedHere = useRef(false)
+
+  // Visits here are not recorded. A recording could hold the sentence on its way
+  // out, or show that the care note appeared. Pages on this site load in place,
+  // so one that began elsewhere is stopped here too.
+  useEffect(() => {
+    try {
+      if (posthog.__loaded) posthog.stopSessionRecording()
+    } catch {
+      // Analytics never stands between a visitor and the page.
+    }
+  }, [])
 
   const heldId = held?.id
   useEffect(() => {

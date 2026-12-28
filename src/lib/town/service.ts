@@ -54,6 +54,8 @@ export async function openPlace(body: unknown, visitor: string, parts: ServicePa
         const reading = await parts.read(text.trim())
         placed = checkReading(reading)
         care = needsCare(reading)
+        // Never a drawn sign over a sentence like that, whatever else was read.
+        if (care) placed = cottage()
       } catch (err) {
         // The visitor still gets a cottage. The sentence never reaches a log.
         parts.log(`town: reader failed (${err instanceof Error ? err.name : 'error'})`)
