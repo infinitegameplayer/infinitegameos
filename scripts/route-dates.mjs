@@ -51,6 +51,7 @@ const ROUTES = {
   '/design-your-day': 'src/app/design-your-day/page.tsx',
   '/creator-business-without-performing': 'src/app/creator-business-without-performing/page.tsx',
   '/game-theory': 'src/app/game-theory/page.tsx',
+  '/15-hour-week': 'src/app/15-hour-week/page.tsx',
 }
 
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim()

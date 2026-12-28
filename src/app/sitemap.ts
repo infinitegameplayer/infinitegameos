@@ -171,6 +171,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.85,
     },
+    {
+      url: 'https://www.infinitegameos.io/15-hour-week',
+      lastModified: pageDate('/15-hour-week'),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
     ...conceptEntries,
     ...skillEntries,
     ...protocolEntries,

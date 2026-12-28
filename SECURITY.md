@@ -59,7 +59,7 @@ The flight payload is the blocker. Two routes away from `'unsafe-inline'` exist,
 - **Nonces.** Next.js only attaches a nonce during a request render. All static and SSG pages would turn dynamic, losing CDN caching. The Next.js CSP guide states this directly.
 - **Hashes.** Next.js has no supported inline-script hashing (`experimental.sri` covers external chunks only). Per-route headers in `next.config.ts` are fixed before prerendering, so the per-page payload hashes are unknown when the headers are built. A hash policy would need a post-build step patching `.next/routes-manifest.json` or a proxy reading a post-build hash file, both outside supported Next.js behavior and unverifiable outside Vercel. On-demand 404 renders (for example `/concepts/<unknown-slug>`) produce payloads no build-time hash covers.
 
-Ledger item 2026-10-21 (Low) stays open for the static and SSG pages pending a ruling between those costs. The already dynamic routes carry the nonce policy (see "Nonce routes" above).
+Ledger item 2026-10-21 (Low) stays open for the static and SSG pages pending a ruling between those costs. The already dynamic routes carry the nonce policy (see "Nonce routes" above), except `/updates/join`, `/updates/leave` and `/15-hour-week/next-door/[id]`, which render per request and keep the static pages' policy (read 2026-12-28). `NONCE_ROUTES` matches exact paths only, so the last one needs a pattern to join it.
 
 **If HubSpot, analytics, or any third-party script is added:** Update CSP before deploying.
 The `connect-src`, `script-src`, and possibly `frame-src` directives must be expanded.

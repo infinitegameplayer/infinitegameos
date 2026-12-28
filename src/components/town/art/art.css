@@ -1,0 +1,67 @@
+/* The 15-Hour Week: town art. One pen, one sun. Every class is tw-. Nothing here loads from the network. */
+/* the pen */
+.tw-ln{stroke:var(--tw-ink,#1e2a25);stroke-width:var(--tw-lw,3);stroke-linejoin:round;stroke-linecap:round}
+.tw-l2{stroke-width:calc(var(--tw-lw,3) * .68)}
+.tw-l3{stroke-width:calc(var(--tw-lw,3) * .42)}
+.tw-nf{fill:none}
+.tw-lo{fill:none;stroke:var(--tw-ink,#1e2a25);stroke-width:calc(var(--tw-lw,3) * 2.3);stroke-linecap:round;stroke-linejoin:round}
+.tw-li{fill:none;stroke-width:calc(var(--tw-lw,3) * 1.2);stroke-linecap:round;stroke-linejoin:round}
+.tw-fine{opacity:var(--tw-fine,0)}
+/* the hand: a slow wobble on every line. Set --tw-wobf:url(#tw-wob-s) where a place is drawn large */
+.tw-wob{filter:var(--tw-wobf,url(#tw-wob))}
+/* paper tooth: one rect over the finished scene */
+.tw-grain{filter:url(#tw-grain);opacity:.34;mix-blend-mode:multiply;pointer-events:none}
+/* gentle life */
+.tw-drift{animation:tw-drift 46s ease-in-out infinite alternate}
+.tw-drift.tw-b{animation-duration:64s;animation-direction:alternate-reverse}
+.tw-shim path{animation:tw-shim 5.5s ease-in-out infinite alternate}
+.tw-shim path:nth-child(2n){animation-delay:-1.8s}
+.tw-shim path:nth-child(3n){animation-delay:-3.4s}
+.tw-halo{transform-box:fill-box;transform-origin:center;animation:tw-halo 9s ease-in-out infinite alternate}
+.tw-puff{transform-box:fill-box;transform-origin:center;animation:tw-puff 7s ease-in-out infinite alternate}
+.tw-puff:nth-child(2){animation-delay:-2s}
+.tw-puff:nth-child(3){animation-delay:-4s}
+.tw-puff:nth-child(4){animation-delay:-5.5s}
+.tw-steam path{animation:tw-steam 4.2s ease-in-out infinite alternate}
+.tw-steam path:nth-child(2){animation-delay:-2s}
+.tw-lift{animation:tw-steam 5.2s ease-in-out infinite alternate}
+.tw-lift.tw-b{animation-delay:-2.6s}
+.tw-lamp{animation:tw-lamp 5s ease-in-out infinite alternate}
+.tw-lamp.tw-b{animation-delay:-2.4s}
+.tw-mist{animation:tw-mist 40s ease-in-out infinite alternate}
+.tw-mist.tw-b{animation-duration:56s;animation-direction:alternate-reverse}
+.tw-rays{animation:tw-rays 11s ease-in-out infinite alternate}
+.tw-sway{transform-box:fill-box;transform-origin:50% 100%;animation:tw-sway 6.5s ease-in-out infinite alternate}
+.tw-hang{transform-box:fill-box;transform-origin:50% 0%;animation:tw-hang 5.6s ease-in-out infinite alternate}
+.tw-hang.tw-b{animation-duration:4.4s;animation-delay:-1.7s}
+.tw-swing{transform-box:fill-box;transform-origin:50% 0%;animation:tw-swing 3.6s ease-in-out infinite alternate}
+.tw-spin{transform-box:fill-box;transform-origin:center;animation:tw-spin 16s linear infinite}
+.tw-bob{transform-box:fill-box;transform-origin:50% 100%;animation:tw-bob 4.6s ease-in-out infinite alternate}
+.tw-bob.tw-b{animation-duration:5.8s;animation-delay:-2s}
+.tw-breathe{transform-box:fill-box;transform-origin:50% 100%;animation:tw-breathe 3.8s ease-in-out infinite alternate}
+.tw-buzz{animation:tw-buzz 2.2s ease-in-out infinite alternate}
+.tw-tw{transform-box:fill-box;transform-origin:center;animation:tw-tw 3.6s ease-in-out infinite alternate}
+g:nth-child(2n)>.tw-tw{animation-delay:-1.3s} g:nth-child(3n)>.tw-tw{animation-delay:-2.6s}
+.tw-flut{transform-box:fill-box;transform-origin:center;animation:tw-flut .9s ease-in-out infinite alternate}
+.tw-wag{transform-box:fill-box;transform-origin:0% 100%;animation:tw-wag 1.2s ease-in-out infinite alternate}
+@keyframes tw-mist{to{transform:translateX(28px)}}
+@keyframes tw-rays{from{opacity:.6}to{opacity:1}}
+@keyframes tw-sway{from{transform:skewX(-1.6deg)}to{transform:skewX(1.8deg)}}
+@keyframes tw-hang{from{transform:rotate(-2.4deg)}to{transform:rotate(2.6deg)}}
+@keyframes tw-swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes tw-spin{to{transform:rotate(360deg)}}
+@keyframes tw-bob{from{transform:translateY(.8px) rotate(-1.2deg)}to{transform:translateY(-.8px) rotate(1.4deg)}}
+@keyframes tw-breathe{from{transform:scaleY(1)}to{transform:scaleY(1.05)}}
+@keyframes tw-buzz{from{transform:translate(-3px,1px)}to{transform:translate(4px,-3px)}}
+@keyframes tw-tw{from{opacity:.2;transform:scale(.55)}to{opacity:1;transform:scale(1.1)}}
+@keyframes tw-flut{to{transform:scaleX(.35)}}
+@keyframes tw-wag{from{transform:rotate(-9deg)}to{transform:rotate(11deg)}}
+@keyframes tw-drift{to{transform:translateX(22px)}}
+@keyframes tw-shim{from{opacity:.25}to{opacity:.9}}
+@keyframes tw-halo{from{transform:scale(1);opacity:.85}to{transform:scale(1.035);opacity:1}}
+@keyframes tw-puff{to{transform:translate(5px,-9px) scale(1.12)}}
+@keyframes tw-steam{from{opacity:.3;transform:translateY(2px)}to{opacity:.85;transform:translateY(-3px)}}
+@keyframes tw-lamp{from{opacity:.72}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  [class*="tw-"],[class*="tw-"] *{animation:none !important;transition:none !important}
+}

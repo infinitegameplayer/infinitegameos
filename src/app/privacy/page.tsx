@@ -7,6 +7,8 @@ import { FEED_TYPES } from '@/lib/metadata'
 // and the Charter signup now passes an email to Side Quest HQ. Every line here
 // is checked against the code that does the thing: igos-subscribe,
 // charter-signup, instrumentation-client.ts, UmamiAnalytics and no-track.ts.
+// The 15-Hour Week paragraphs (Jarvis-drafted 2026-12-27) are checked against
+// src/lib/town and Anthropic's retention article 7996866, read that day.
 // The server-record paragraph (King-approved 2026-11-27) is checked against
 // src/lib/agent-log/row.ts: path without query, ts, kind, the reduced browser
 // string, referrer_host, country and visitor_day; no column holds the address.
@@ -15,7 +17,7 @@ import { FEED_TYPES } from '@/lib/metadata'
 const URL = 'https://www.infinitegameos.io/privacy'
 
 const DESCRIPTION =
-  'What infinitegameos.io collects, why and where it goes: the Updates list, the Your AI’s Charter signup and site analytics.'
+  'What infinitegameos.io collects, why and where it goes: the Updates list, the Your AI’s Charter signup, The 15-Hour Week and site analytics.'
 
 export const metadata: Metadata = {
   title: 'Privacy',
@@ -55,6 +57,13 @@ const sections = [
     h: 'Your AI’s Charter',
     p: [
       'The signup on the Charter page sends your email address and first name to Side Quest HQ, Lane Belone’s business. Side Quest HQ sends you the file, the companion guide, three short follow-up emails, every new version of the file and the Side Quest Letter. From there, the Side Quest HQ privacy policy at sidequesthq.co/privacy applies.',
+    ],
+  },
+  {
+    h: 'The 15-Hour Week',
+    p: [
+      'When you answer the question on that page, your sentence goes to Claude, an AI made by Anthropic, which picks a kind of place and a short name for it. It also checks that the sentence is fit to show as a place and whether the person writing may need help. We do not store your sentence or the answer to either check, and we do not make recordings of visits to that page. We keep the place, its name, the time, which card brought you, if one did, and the short tag on the link you followed, if it had one. Your browser keeps a key to your place, so you can remove it. Anthropic deletes what it receives this way within 30 days, keeps what its safety systems flag for longer and does not train its models on it by default.',
+      'To keep the page from being flooded, we count answers for one day with a marker made from your IP address. The address itself is not stored, and the marker cannot be traced back once the day ends. The page is meant for people 13 and older. Removing a place takes it out of the town, and a picture already shared may stay in other apps for a while.',
     ],
   },
   {

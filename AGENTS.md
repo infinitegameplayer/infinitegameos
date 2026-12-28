@@ -16,7 +16,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 `infinitegameos.io` is the AI-agent-first structured knowledge base in Lane Belone's four-node sovereign expertise web. This site is built to be found and read by AI agents. Every structural decision prioritizes machine legibility: semantic HTML, JSON-LD schema on every page, FAQPage schema on philosophy anchors, explicit AI crawler access, and consistent vocabulary throughout.
 
-This is not a conversion funnel. It is a knowledge node. No forms, no embeds, no third-party scripts at launch.
+This is not a conversion funnel. It is a knowledge node. Its forms are few and plain: the updates letter, the Charter, email preferences and the one question on `/15-hour-week`. No embeds, and no third-party scripts beyond analytics.
 
 ## Ecosystem Position
 
@@ -40,7 +40,7 @@ Cross-link obligations: Footer and About page must link to all four nodes with d
 | Styling | Tailwind CSS 4 (CSS-first config, `@theme` block in globals.css) |
 | Fonts | Space Grotesk (display), Inter (body), both via `next/font/google` |
 | Hosting | Vercel (auto-deploy from master branch) |
-| Forms | None at launch |
+| Forms | Letter, Charter, preferences, `/15-hour-week` (bot guard on every route, `src/lib/botid-routes.ts`) |
 | Image format | WebP preferred, max 1920px, under 200KB |
 
 ## Build and Dev Commands

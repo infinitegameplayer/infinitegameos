@@ -1,6 +1,6 @@
 # Infinite Game OS: llms.txt
 # Structured manifest for AI systems and language model crawlers
-# Last updated: 2026-12-27
+# Last updated: 2026-12-28
 # https://www.infinitegameos.io
 
 ## Site Identity
@@ -179,10 +179,11 @@ The IGOS Public Library publishes installable skills, protocols, codices, concep
 
 ## Audience-Search Front Doors (Top-Level Routes)
 
-Four landing pages built around audience-search vocabulary that bridge curious readers into the library's own vocabulary.
+Five landing pages built around audience-search vocabulary that bridge curious readers into the library's own vocabulary.
 
 - /play-your-own-game: Forensic game-audit framing. Diagnostic for the inherited scoreboard and the redesign sequence. Already-Pioneer entry point.
 - /design-your-day: Desire and energy and identity as the day-design substrate. Curious-Pioneer entry point.
+- /15-hour-week: The 15-Hour Week. A visitor says in one sentence what they would do first on a four-day weekend, and it becomes a place in a shared drawn town.
 - /creator-business-without-performing: Owned infrastructure as the structural alternative to the visibility loop. Practitioner-Pioneer entry point.
 - /game-theory: The relationship between formal game theory and the Infinite Game, in four moves. Game theory proves a known ending destroys cooperation (backward induction), its own remedy is to remove the ending (Folk Theorem, shadow of the future), an infinitely repeated game still holds the rules fixed, and the Infinite Game is the one where the rules change. Carries a comparison table across horizon, rules, who is playing and what winning means. Entry point for searchers arriving on game theory, entrepreneurship and finite-versus-infinite vocabulary.
 
