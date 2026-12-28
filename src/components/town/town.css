@@ -1,0 +1,72 @@
+/* A daylight page of its own: the sample's type, palette and spacing, on
+   parchment. The dark band at the top keeps the site's Nav readable. */
+.town-page{
+  --ink:#1e2a25; --ink-soft:#46544d; --gold:#c9a84c; --gold-ink:#755a0e; --parch:#f5f0e8;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --sans:"Avenir Next","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  position:relative; z-index:1; padding-top:4.5rem; background:var(--color-bg);
+}
+.town-day{color:var(--ink); font-family:var(--serif); background:linear-gradient(180deg,#d5e6e2,#f5f0e8 520px,#f5f0e8)}
+.town-wrap{max-width:1296px; margin:0 auto; padding:clamp(40px,7vw,96px) clamp(14px,3.4vw,44px) clamp(48px,7vw,96px)}
+.town-head{max-width:44rem; margin:0 auto clamp(28px,4vw,48px); text-align:center}
+.town-lede{font-size:clamp(1.06rem,.95rem + .6vw,1.42rem); line-height:1.6; color:var(--ink-soft); text-wrap:balance}
+.town-lede span{display:block; margin-top:.55em; color:var(--gold-ink); font-style:italic}
+.town-page h1{margin-top:.42em; font-family:var(--serif); font-weight:400; color:var(--ink); font-size:clamp(2.7rem,1.2rem + 7.4vw,6.4rem); line-height:1.02; letter-spacing:-.018em; text-wrap:balance}
+.town-rule{display:block; width:84px; height:10px; margin:clamp(22px,3vw,34px) auto 0; overflow:visible}
+.town-page h2{font-family:var(--serif); font-weight:400; color:var(--ink); letter-spacing:-.01em}
+
+.town-panel{max-width:36rem; margin:0 auto clamp(36px,5vw,64px); text-align:center}
+.town-form{display:flex; flex-direction:column; align-items:center; gap:14px}
+.town-form textarea{width:100%; min-height:76px; resize:vertical; padding:16px 18px; font:1.15rem/1.5 var(--serif); color:var(--ink); background:#fffdf8; border:1px solid #7d877f; border-radius:8px}
+.town-form textarea::placeholder{color:#5d6861; opacity:1}
+.town-button{min-height:48px; padding:12px 30px; font:500 1rem/1.2 var(--sans); letter-spacing:.02em; color:var(--parch); background:var(--ink); border:1px solid var(--ink); border-radius:999px; cursor:pointer}
+.town-button:hover{background:#2f4239}
+.town-button:disabled,.town-button[aria-disabled="true"]{cursor:default; background:#46544d}
+.town-page :is(button,a,textarea,input):focus-visible{outline:3px solid #1d6b74; outline-offset:3px}
+.town-refusal{min-height:1.5em; font-size:1rem; line-height:1.5; color:#8a2f1d}
+.town-neighbor,.town-closed{margin-bottom:20px; font-size:1.18rem; line-height:1.55; text-wrap:balance}
+.town-small{margin-top:6px; font-size:1rem; font-style:italic; color:var(--ink-soft)}
+.town-notice{margin:14px auto 0; max-width:32rem; font:.82rem/1.6 var(--sans); color:var(--ink-soft); text-wrap:balance}
+.town-note{font:.95rem/1.6 var(--sans); color:var(--ink-soft)}
+.town-result h2:focus{outline:none}
+.town-result h2{font-size:clamp(1.7rem,1.3rem + 1.6vw,2.5rem); line-height:1.15}
+.town-label{margin-top:.2em; font-size:clamp(1.35rem,1.1rem + 1vw,1.9rem); font-style:italic; color:var(--gold-ink)}
+
+.town-print{background:#fffdf8; padding:clamp(6px,1vw,14px); border-radius:3px; box-shadow:0 0 0 1px rgba(201,168,76,.55),0 34px 70px -38px rgba(30,42,37,.55),0 10px 24px -16px rgba(30,42,37,.4)}
+.town-print .town-art{display:block; width:100%; height:auto; border-radius:1px; background:#f3e7c6}
+.town-wide{aspect-ratio:16/10}
+.town-narrow{aspect-ratio:1/1}
+.town-print .town-art.town-narrow{display:none}
+@media (max-width:720px){
+  .town-print .town-art.town-wide{display:none}
+  .town-print .town-art.town-narrow{display:block}
+}
+.town-arrive{animation:town-arrive 1.8s cubic-bezier(.22,1,.36,1) both}
+/* TownScene moves and rests the drawing. A custom property is the one thing that reaches
+   inside the reused symbols, and the hidden originals never move. */
+[class*='tw-'],.tw-shim path,.tw-steam path{animation-play-state:var(--town-play,paused) !important}
+@keyframes town-arrive{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
+
+.town-card{max-width:920px; margin:clamp(36px,5vw,64px) auto 0; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center}
+.town-card-picture{width:100%; height:auto; border-radius:14px; box-shadow:0 24px 50px -30px rgba(30,42,37,.55)}
+.town-link{width:100%; max-width:32rem; min-height:44px; padding:8px 12px; font:.9rem var(--sans); color:var(--ink); background:#fffdf8; border:1px solid #7d877f; border-radius:8px}
+.town-quiet{min-height:44px; padding:8px 14px; font:.9rem var(--sans); color:var(--ink-soft); background:none; border:0; text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+.town-confirm{font:.95rem var(--sans)}
+
+.town-list{max-width:44rem; margin:clamp(36px,5vw,64px) auto 0; text-align:center}
+.town-list h2{font-size:1.3rem; margin-bottom:12px}
+.town-list ul{list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:6px 22px; font-size:1.02rem; color:var(--ink-soft)}
+.town-foot{margin-top:clamp(40px,6vw,72px); text-align:center}
+.town-foot a{display:inline-flex; align-items:center; min-height:44px; font:.9rem var(--sans); color:var(--ink-soft); text-decoration:underline; text-underline-offset:3px}
+.town-sr{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important; transition:none !important}
+}
+
+.town-care{margin:22px auto 0; padding:16px 20px; max-width:32rem; font:1rem/1.6 var(--sans); color:var(--ink); background:#fffef9; border:1px solid var(--ink-soft); border-radius:8px}
+.town-care a{color:inherit}
+.town-foot .town-note + .town-note{margin-top:14px}
+.town-share{display:flex; flex-wrap:wrap; justify-content:center; gap:12px}
+.town-button.town-button-plain{background:transparent; color:var(--ink)}
+.town-button.town-button-plain:hover{background:rgba(30,42,37,.08)}

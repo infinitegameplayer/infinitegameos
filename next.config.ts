@@ -8,6 +8,11 @@ const markdownAcceptRegex =
   '(?=.*(?:text/plain|text/markdown))(?!.*text/html.*(?:text/plain|text/markdown)).*'
 
 const nextConfig: NextConfig = {
+  // The 15-Hour Week's card pages render per request and read their drawings
+  // from disk, so the host has to ship those files with the function.
+  outputFileTracingIncludes: {
+    '/15-hour-week/next-door/[id]': ['./src/components/town/art/*'],
+  },
   images: {
     formats: ['image/webp'],
   },
@@ -134,6 +139,16 @@ const nextConfig: NextConfig = {
         source: '/preferences/:path*',
         headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
       },
+      // A visitor's card page is for the friend it was sent to: no search listing
+      // and no training, in HTML or as its markdown copy.
+      ...['/15-hour-week/next-door/:path*', '/markdown/15-hour-week/next-door/:path*'].map((source) => ({
+        source,
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Content-Signal', value: 'ai-train=no, search=no, ai-input=no' },
+          { key: 'Content-Usage', value: 'train-ai=n, ai-use=n, search=n' },
+        ],
+      })),
       // The one-tap join link from an email letter carries the reader's address.
       {
         source: '/updates/join',

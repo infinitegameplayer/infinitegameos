@@ -407,6 +407,11 @@ export default function HomePage() {
       <JunctionRule />
       <section className="section" data-c="letter" style={{ paddingTop: '1rem' }}>
         <UpdatesLetter />
+        <p style={{ marginTop: '2rem' }}>
+          <Link href="/15-hour-week" className="link-more">
+            The 15-Hour Week: one question about a free Friday →
+          </Link>
+        </p>
       </section>
 
       {/* 7. Practitioner */}
