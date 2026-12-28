@@ -1,5 +1,6 @@
 // The illustrator's kit, read from disk on the server. Only the lot positions
-// reach the browser as data. The drawing itself travels once, in the HTML.
+// reach the browser as data. The drawing sits in the HTML and in the page data
+// after it; compressed, the whole page is about 115 KB.
 import 'server-only'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'

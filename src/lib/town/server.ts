@@ -1,6 +1,6 @@
 import 'server-only'
-// Wires the parts together for the deployed site. The town stays closed, and
-// says so, anywhere its storage is not set up.
+// Wires the parts together for the deployed site. Where storage is missing or
+// down, no place opens and the form asks the visitor to try again in a moment.
 
 import { createHash, randomBytes } from 'node:crypto'
 import { after } from 'next/server'

@@ -1,6 +1,8 @@
 // The one AI call. It has no tools, sees one sentence and can only answer in
 // the shape below, and checkReading (label.ts) tests even that against the
-// lists. A refusal, a cut-off answer or an error all end as a cottage.
+// lists. A refusal, a cut-off answer or an error all end as a cottage. A refusal
+// also brings the care note: a sentence too dark for the model to read is the
+// last one to answer with nothing, and the note costs anyone else a glance.
 
 import Anthropic from '@anthropic-ai/sdk'
 import { jsonSchemaOutputFormat } from '@anthropic-ai/sdk/helpers/json-schema'
@@ -41,7 +43,7 @@ export function createReader(apiKey: string, model: string = READER_MODEL, onUsa
   // cottage is a fair answer.
   const client = new Anthropic({ apiKey, timeout: 5_000, maxRetries: 0 })
   return async function read(text: string): Promise<unknown> {
-    const res = await client.messages.parse({
+    const res = await client.messages.create({
       model,
       max_tokens: 1024,
       system: SYSTEM,
@@ -49,6 +51,9 @@ export function createReader(apiKey: string, model: string = READER_MODEL, onUsa
       messages: [{ role: 'user', content: `The visitor's answer, as typed:\n${JSON.stringify(text)}` }],
     })
     onUsage?.({ input: res.usage.input_tokens, output: res.usage.output_tokens })
-    return res.stop_reason === 'end_turn' ? res.parsed_output : null
+    if (res.stop_reason === 'refusal') return { sure: false, care: true }
+    if (res.stop_reason !== 'end_turn') return null
+    const block = res.content.find((b) => b.type === 'text')
+    return block ? JSON.parse(block.text) : null
   }
 }

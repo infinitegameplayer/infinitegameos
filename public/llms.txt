@@ -1,6 +1,6 @@
 # Infinite Game OS: llms.txt
 # Structured manifest for AI systems and language model crawlers
-# Last updated: 2026-12-27
+# Last updated: 2026-12-28
 # https://www.infinitegameos.io
 
 ## Site Identity
@@ -179,7 +179,7 @@ The IGOS Public Library publishes installable skills, protocols, codices, concep
 
 ## Audience-Search Front Doors (Top-Level Routes)
 
-Four landing pages built around audience-search vocabulary that bridge curious readers into the library's own vocabulary.
+Five landing pages built around audience-search vocabulary that bridge curious readers into the library's own vocabulary.
 
 - /play-your-own-game: Forensic game-audit framing. Diagnostic for the inherited scoreboard and the redesign sequence. Already-Pioneer entry point.
 - /design-your-day: Desire and energy and identity as the day-design substrate. Curious-Pioneer entry point.
