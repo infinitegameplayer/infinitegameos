@@ -24,7 +24,10 @@ export default function TownPage({ neighbor, cardId }: { neighbor?: PublicPlace 
           </header>
           <TownLiving lots={art.lots} neighbor={neighbor} cardId={cardId} />
           <footer className="town-foot">
-            <p className="town-note">In 1930, John Maynard Keynes pictured a fifteen-hour week, a hundred years on. That&rsquo;s 2030.</p>
+            <p className="town-note">
+              In 1930, John Maynard Keynes{' '}
+              <a href="https://www.lanebelone.com/blog/f/its-friday-morning">pictured a fifteen-hour week</a>, a hundred years on. That&rsquo;s 2030.
+            </p>
             {/* Drafted for him 2026-12-27, approved by him 2026-12-28. */}
             <p className="town-note">The Infinite Game is played so the playing can go on. A free Friday is a good place to begin.</p>
             <a href="https://www.sidequesthq.co/one-alive-thing?from=igos">Try One Alive Thing, free</a>
