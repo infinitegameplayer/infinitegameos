@@ -26,6 +26,7 @@
 .town-refusal{min-height:1.5em; font-size:1rem; line-height:1.5; color:#8a2f1d}
 .town-neighbor,.town-closed{margin-bottom:20px; font-size:1.18rem; line-height:1.55; text-wrap:balance}
 .town-small{margin-top:6px; font-size:1rem; font-style:italic; color:var(--ink-soft)}
+.town-notice a{color:var(--ink); text-decoration:underline; text-underline-offset:3px}
 .town-notice{margin:14px auto 0; max-width:32rem; font:.82rem/1.6 var(--sans); color:var(--ink-soft); text-wrap:balance}
 .town-note{font:.95rem/1.6 var(--sans); color:var(--ink-soft)}
 .town-result h2:focus{outline:none}
@@ -66,7 +67,7 @@
 }
 
 .town-care{margin:22px auto 0; padding:16px 20px; max-width:32rem; font:1rem/1.6 var(--sans); color:var(--ink); background:#fffef9; border:1px solid var(--ink-soft); border-radius:8px}
-.town-care a{color:inherit}
+.town-care a{color:inherit; text-decoration:underline; text-underline-offset:3px}
 .town-foot .town-note + .town-note{margin-top:14px}
 .town-share{display:flex; flex-wrap:wrap; justify-content:center; gap:12px}
 .town-button.town-button-plain{background:transparent; color:var(--ink)}
