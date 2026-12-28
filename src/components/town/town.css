@@ -43,8 +43,9 @@
 }
 .town-arrive{animation:town-arrive 1.8s cubic-bezier(.22,1,.36,1) both}
 /* TownScene moves and rests the drawing. A custom property is the one thing that reaches
-   inside the reused symbols, and the hidden originals never move. */
-.town-page :is([class*='tw-'],.tw-shim path,.tw-steam path){animation-play-state:var(--town-play,paused) !important}
+   inside the reused symbols, and the hidden originals never move. Not scoped to the
+   page: a scoped rule doesn't reach the copies, and only this drawing uses tw- classes. */
+[class*='tw-'],.tw-shim path,.tw-steam path{animation-play-state:var(--town-play,paused) !important}
 @keyframes town-arrive{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
 
 .town-card{max-width:920px; margin:clamp(36px,5vw,64px) auto 0; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center}
