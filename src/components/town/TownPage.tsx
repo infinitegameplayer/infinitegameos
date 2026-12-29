@@ -30,7 +30,7 @@ export default function TownPage({ neighbor, cardId }: { neighbor?: PublicPlace 
             </p>
             {/* Drafted for him 2026-12-27, approved by him 2026-12-28. */}
             <p className="town-note">The Infinite Game is played so the playing can go on. A free Friday is a good place to begin.</p>
-            <a href="https://www.sidequesthq.co/one-alive-thing?from=igos">Try One Alive Thing, free</a>
+            <a href="https://www.sidequesthq.co/one-alive-thing?from=igos-town">Try One Alive Thing, free</a>
           </footer>
         </div>
       </div>
