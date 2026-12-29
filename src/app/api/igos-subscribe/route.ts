@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { refuseBots } from '@/lib/bot-guard'
 import { refuseAutomatic } from '@/lib/press-only'
 import { Resend } from 'resend'
+import { addToSegment, hasLeftEverything } from '@/lib/resend-segments'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { signEmailToken, signExpiringToken } from '@/lib/unsubscribe-token'
 import { renderEmailShell } from '@/lib/email-shell'
@@ -17,7 +18,8 @@ import {
 } from '@/lib/igos-welcome'
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY
-const AUDIENCE_ID = process.env.RESEND_AUDIENCE_INFINITE_GAME_ID
+const SEGMENT_ID = process.env.RESEND_AUDIENCE_INFINITE_GAME_ID
+const SEGMENT = { audienceName: 'Infinite Game', audienceEnv: 'RESEND_AUDIENCE_INFINITE_GAME_ID' }
 const FROM = 'Lane Belone <play@infinitegameos.io>'
 const REPLY_TO = 'play@infinitegameos.io'
 const TAG = 'infinite_game_subscriber'
@@ -179,7 +181,7 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    if (!RESEND_API_KEY || !AUDIENCE_ID) {
+    if (!RESEND_API_KEY || !SEGMENT_ID) {
       console.error(
         'igos-subscribe: missing RESEND_API_KEY or RESEND_AUDIENCE_INFINITE_GAME_ID'
       )
@@ -211,7 +213,8 @@ export async function POST(req: NextRequest) {
         .select('unsubscribed, first_name, tags')
         .eq('email', normalizedEmail)
         .maybeSingle()
-      if (prior?.unsubscribed === true) {
+      // A leave made through a mail app or Resend's page is known only to Resend.
+      if (prior && (prior.unsubscribed === true || (await hasLeftEverything(normalizedEmail)) === true)) {
         const unsubscribeUrl = `${SITE_URL}/unsubscribe?email=${encodeURIComponent(normalizedEmail)}&token=${signEmailToken(normalizedEmail)}`
         const preferencesUrl = `${SITE_URL}/preferences?email=${encodeURIComponent(normalizedEmail)}&token=${signExpiringToken(normalizedEmail)}`
         await new Resend(RESEND_API_KEY).emails.send({
@@ -250,28 +253,9 @@ export async function POST(req: NextRequest) {
 
     const resend = new Resend(RESEND_API_KEY)
 
-    try {
-      await resend.contacts.create({
-        audienceId: AUDIENCE_ID,
-        email: normalizedEmail,
-        firstName: normalizedFirstName,
-        unsubscribed: false,
-      })
-    } catch (err) {
-      const m = err instanceof Error ? err.message : 'Unknown error'
-      if (!/already exists|409/i.test(m)) {
-        console.error('igos-subscribe contacts.create error:', m)
-      }
-    }
-    try {
-      // create leaves an existing contact as it was, so a reader who left and rejoins stayed unsubscribed in Resend until the next reconcile (observed 2026-11-07). update clears it, as flipAudience does.
-      const { error: updateError } = await resend.contacts.update({ audienceId: AUDIENCE_ID, email: normalizedEmail, unsubscribed: false })
-      // The SDK returns an API error rather than throwing it, so it is read here.
-      if (updateError) console.error('igos-subscribe contacts.update error:', updateError.message)
-    } catch (err) {
-      const m = err instanceof Error ? err.message : 'Unknown error'
-      console.error('igos-subscribe contacts.update error:', m)
-    }
+    // This form cannot prove who typed the address, so it never takes down a
+    // leave (src/lib/resend-segments.ts). It logs a failure and never blocks.
+    await addToSegment(SEGMENT, { email: normalizedEmail, firstName: normalizedFirstName })
 
     try {
       const token = signEmailToken(normalizedEmail)

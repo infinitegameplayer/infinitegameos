@@ -13,7 +13,6 @@ vi.hoisted(() => {
 })
 
 const send = vi.fn(async (_m: { subject: string; html: string }) => ({}))
-const resendUpdate = vi.fn(async (_m: Record<string, unknown>) => ({}))
 let prior: { unsubscribed: boolean; first_name: string | null; tags: string[] } | null = null
 let returning = false
 const returnCalls: string[] = []
@@ -22,9 +21,9 @@ vi.mock('@/lib/bot-guard', () => ({ refuseBots: async () => null }))
 vi.mock('resend', () => ({
   Resend: class {
     emails = { send }
-    contacts = { create: async () => ({}), update: resendUpdate }
   },
 }))
+vi.mock('@/lib/resend-segments', () => ({ addToSegment: async () => {}, hasLeftEverything: async () => false }))
 vi.mock('@/lib/unsubscribe-token', () => ({ signEmailToken: () => 't', signExpiringToken: () => 't' }))
 vi.mock('@/lib/list-return', () => ({
   leftThisListBefore: async (_s: unknown, email: string, list: string) => {
@@ -53,7 +52,6 @@ function post(body: Record<string, unknown>) {
 
 beforeEach(() => {
   send.mockClear()
-  resendUpdate.mockClear()
   returnCalls.length = 0
   returning = false
   prior = null
@@ -76,14 +74,6 @@ describe('the subscribe route chooses the welcome', () => {
     await post({ email: 'new@x.co' })
     expect(returnCalls).toEqual([])
     expect(send.mock.calls.map((c) => c[0].subject)).toEqual(['Welcome to Infinite Game OS updates'])
-  })
-})
-
-describe('a join clears the Resend flag', () => {
-  it('a rejoin by an existing contact updates the Resend contact to subscribed', async () => {
-    prior = { unsubscribed: false, first_name: null, tags: ['personal_subscriber'] }
-    await post({ email: 'a@x.co' })
-    expect(resendUpdate).toHaveBeenCalledWith(expect.objectContaining({ audienceId: 'aud', email: 'a@x.co', unsubscribed: false }))
   })
 })
 

@@ -100,10 +100,10 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const audienceId = process.env.RESEND_AUDIENCE_INFINITE_GAME_ID
-  if (!audienceId) {
+  const segmentId = process.env.RESEND_AUDIENCE_INFINITE_GAME_ID
+  if (!segmentId) {
     return NextResponse.json(
-      { error: 'Missing audience env var. Set RESEND_AUDIENCE_INFINITE_GAME_ID.' },
+      { error: 'Missing segment env var. Set RESEND_AUDIENCE_INFINITE_GAME_ID.' },
       { status: 500 }
     )
   }
@@ -134,7 +134,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       dryRun: true,
-      audienceId,
+      segmentId,
       subject,
       preview,
       slugs,
@@ -143,7 +143,7 @@ export async function POST(req: NextRequest) {
   }
 
   const created = await createBroadcast({
-    audienceId,
+    segmentId,
     subject,
     html,
     from: FROM,
