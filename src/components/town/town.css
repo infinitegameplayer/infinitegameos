@@ -66,8 +66,6 @@
   .town-page *,.town-page *::before,.town-page *::after{animation:none !important; transition:none !important}
 }
 
-.town-care{margin:22px auto 0; padding:16px 20px; max-width:32rem; font:1rem/1.6 var(--sans); color:var(--ink); background:#fffef9; border:1px solid var(--ink-soft); border-radius:8px}
-.town-care a{color:inherit; text-decoration:underline; text-underline-offset:3px}
 .town-foot .town-note + .town-note{margin-top:14px}
 .town-foot .town-note a{display:inline; min-height:0; font:inherit; color:var(--ink)}
 .town-share{display:flex; flex-wrap:wrap; justify-content:center; gap:12px}

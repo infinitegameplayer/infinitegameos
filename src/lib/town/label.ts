@@ -32,7 +32,7 @@ export function checkReading(reading: unknown): Placed {
 }
 
 // True when the reader thought the person may be in danger. It is never stored
-// or logged. The page answers it with a few kind words.
+// or logged and the page never hears of it: the sentence becomes a cottage.
 export function needsCare(reading: unknown): boolean {
   return typeof reading === 'object' && reading !== null && (reading as Record<string, unknown>).care === true
 }

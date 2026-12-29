@@ -22,8 +22,7 @@ export type AnswerRequest = {
 }
 export type AnswerRefusal = 'closed' | 'empty' | 'long' | 'visitor' | 'full' | 'unavailable'
 export type AnswerResponse =
-  // care: the reader thought this person may be in danger. Shown once, never kept.
-  | { ok: true; place: PublicPlace; secret: string; care?: true }
+  | { ok: true; place: PublicPlace; secret: string }
   | { ok: false; why: AnswerRefusal }
 
 // POST /api/town/remove
