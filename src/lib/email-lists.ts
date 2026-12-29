@@ -5,19 +5,18 @@
 //
 // The registry is the single source the preference page and the routes iterate.
 // It carries every Kingdom list across all sites so one contact row reads as the
-// honest map of the whole ecosystem. One Resend account holds every audience, so
-// a route on either site can flip any audience by name.
+// honest map of the whole ecosystem. One Resend account holds every list's segment,
+// so a route on any site can change any of them.
 //
 // Reconciliation model (the Phase 1 spine):
 //   - unsubscribed (global bool) means leave everything. The master off-switch.
 //     Only applyGlobalUnsubscribe sets it. Per-list leave never touches it.
 //   - Per-list membership is tag presence. Leaving one list removes that tag and
-//     suppresses that list's Resend audience contact. Other tags stay.
+//     takes the contact out of that list's Resend segment. Other tags stay.
 //   - Send-time suppression honors all gates (isSuppressedForList). Supabase is
-//     the single truth. Per-action Resend flips are best-effort and self-heal at
+//     the single truth. Per-action Resend writes are best-effort and self-heal at
 //     the next reconcile sweep.
 
-import { Resend } from 'resend'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import {
   generateChangeSecret,
@@ -25,6 +24,7 @@ import {
   EMAIL_CHANGE_TTL_SECONDS,
 } from '@/lib/unsubscribe-token'
 import { ipMarker } from '@/lib/ip-marker'
+import { addToSegment, hasLeftEverything, joinSegment, leaveEverything, leaveSegment, moveAddress } from '@/lib/resend-segments'
 
 export type ListKey = 'personal' | 'articles' | 'infinite_game' | 'sqhq'
 export type ListSite = 'lanebelone' | 'infinitegameos' | 'sqhq'
@@ -149,6 +149,10 @@ export function isSuppressedForList(
 // over the LISTS registry to render every list as joined or not. A missing
 // contact returns the same empty shape a never-subscribed email would, so the
 // page reveals nothing to a probe that somehow reaches it with a valid token.
+//
+// Someone who left through their mail app or Resend's page is known only to
+// Resend, so it is asked too. Without it the page would show them on every list
+// with nothing to press.
 export async function getContactMembership(email: string): Promise<{
   exists: boolean
   tags: string[]
@@ -167,60 +171,11 @@ export async function getContactMembership(email: string): Promise<{
     return {
       exists: true,
       tags: Array.isArray(data.tags) ? data.tags : [],
-      unsubscribed: data.unsubscribed === true,
+      unsubscribed: data.unsubscribed === true || (await hasLeftEverything(normalized)) === true,
       pausedUntil: data.paused_until ?? null,
     }
   } catch {
     return { exists: false, tags: [], unsubscribed: false, pausedUntil: null }
-  }
-}
-
-// ─── Resend audience resolution (env-first, name-fallback, cached) ──────
-
-const audienceIdCache: Record<string, string> = {}
-
-async function resolveAudienceId(resend: Resend, list: ListDef): Promise<string | null> {
-  if (audienceIdCache[list.key]) return audienceIdCache[list.key]
-  const overrideId = process.env[list.audienceEnv]
-  if (overrideId) {
-    audienceIdCache[list.key] = overrideId
-    return overrideId
-  }
-  try {
-    const res = await resend.audiences.list()
-    const found = res.data?.data?.find((a) => a.name === list.audienceName)
-    if (found?.id) {
-      audienceIdCache[list.key] = found.id
-      return found.id
-    }
-  } catch (err) {
-    console.error('resolveAudienceId failed:', err instanceof Error ? err.message : err)
-  }
-  return null
-}
-
-// Best-effort suppress or unsuppress a contact in one list's Resend audience.
-// Never throws. Drift self-heals at the reconcile sweep.
-async function flipAudience(list: ListDef, email: string, unsubscribed: boolean): Promise<void> {
-  try {
-    const resend = new Resend(process.env.RESEND_API_KEY)
-    const audienceId = await resolveAudienceId(resend, list)
-    if (!audienceId) return
-    if (unsubscribed) {
-      await resend.contacts.update({ audienceId, email, unsubscribed: true })
-    } else {
-      // Ensure present and unsuppressed. create handles a missing contact, update
-      // clears suppression on an existing one.
-      try {
-        await resend.contacts.create({ audienceId, email, unsubscribed: false })
-      } catch (err) {
-        const m = err instanceof Error ? err.message : ''
-        if (!/already exists|409/i.test(m)) console.error('flipAudience create:', m)
-      }
-      await resend.contacts.update({ audienceId, email, unsubscribed: false })
-    }
-  } catch (err) {
-    console.error('flipAudience failed:', err instanceof Error ? err.message : err)
   }
 }
 
@@ -247,7 +202,7 @@ async function writeAudit(
 
 // ─── Membership operations ───────────────────────────────────────────────
 
-// Leave one list. Removes the tag, suppresses that audience, never touches the
+// Leave one list. Removes the tag, leaves that segment, never touches the
 // global flag. Identical response whether or not the contact exists so the
 // surface cannot confirm membership to a probe.
 export async function applyListUnsubscribe(opts: {
@@ -287,13 +242,13 @@ export async function applyListUnsubscribe(opts: {
     return { ok: false, status: 'error', error: m }
   }
 
-  await flipAudience(list, email, true)
+  await leaveSegment(list, email)
   await writeAudit(supabase, { email, action: 'list_unsubscribe', detail: { list: list.key, removedTag }, ip: opts.ip })
   return { ok: true, status: removedTag ? 'unsubscribed' : 'not-subscribed' }
 }
 
 // Join or restore one list. Adds the tag to an existing row, clears the global
-// flag and unsuppresses that audience. No welcome email. A missing contact is a
+// flag and joins that segment. No welcome email. A missing contact is a
 // no-op, which only happens outside the token-gated entry path.
 export async function applyListResubscribe(opts: {
   email: string
@@ -332,14 +287,14 @@ export async function applyListResubscribe(opts: {
     return { ok: false, status: 'error', error: m }
   }
 
-  if (found) await flipAudience(list, email, false)
+  if (found) await joinSegment(list, { email })
   await writeAudit(supabase, { email, action: 'list_resubscribe', detail: { list: list.key, addedTag, found }, ip: opts.ip })
   return { ok: true, status: found ? 'resubscribed' : 'no-contact' }
 }
 
 // Leave everything. The master off-switch behind RFC 8058 one-click and the
 // bottom-of-page control. Sets the global flag, keeps tags as a suppression
-// record, and suppresses every audience.
+// record, and raises Resend's one flag, which stops every list.
 export async function applyGlobalUnsubscribe(opts: {
   email: string
   ip?: string | null
@@ -358,9 +313,7 @@ export async function applyGlobalUnsubscribe(opts: {
     return { ok: false, status: 'error', error: m }
   }
 
-  for (const list of LISTS) {
-    await flipAudience(list, email, true)
-  }
+  await leaveEverything(email)
   await writeAudit(supabase, { email, action: 'global_unsubscribe', detail: {}, ip: opts.ip })
   return { ok: true, status: 'unsubscribed-all' }
 }
@@ -371,8 +324,9 @@ export const PAUSE_DAYS = 30
 
 // Pause everything for 30 days. Writes paused_until = now + 30 days, which
 // quiets every list without leaving any. Distinct from applyGlobalUnsubscribe,
-// the explicit leave-all. Best-effort suppresses every Resend audience so the
-// broadcast path goes quiet promptly, with the reconcile sweep as self-heal.
+// the explicit leave-all. Best-effort leaves every Resend segment so the
+// broadcast path goes quiet promptly, with the reconcile sweep as self-heal. The
+// Resend flag stays down, since a pause is not a leave.
 // The transactional path honors the pause immediately through Supabase reads.
 // A missing contact is a no-op, only reached outside the token-gated entry path.
 export async function applyPause(opts: {
@@ -395,14 +349,14 @@ export async function applyPause(opts: {
   }
 
   for (const list of LISTS) {
-    await flipAudience(list, email, true)
+    await leaveSegment(list, email)
   }
   await writeAudit(supabase, { email, action: 'pause', detail: { pausedUntil, days: PAUSE_DAYS }, ip: opts.ip })
   return { ok: true, status: 'paused', pausedUntil }
 }
 
 // Resume sending. Clears paused_until and best-effort restores only the Resend
-// audiences the contact's current tags still claim, so resume never re-adds
+// segments the contact's current tags still claim, so resume never re-adds
 // someone to a list they left. Pause is distinct from unsubscribe, so the
 // global flag is untouched here. A missing contact is a no-op.
 export async function applyResume(opts: {
@@ -433,7 +387,7 @@ export async function applyResume(opts: {
   }
 
   for (const list of LISTS) {
-    if (tags.includes(list.tag)) await flipAudience(list, email, false)
+    if (tags.includes(list.tag)) await addToSegment(list, { email })
   }
   await writeAudit(supabase, { email, action: 'resume', detail: {}, ip: opts.ip })
   return { ok: true, status: 'resumed' }
@@ -465,30 +419,6 @@ export type EmailChangeResult = {
   confirmSecret?: string
   cancelSecret?: string
   expiresAt?: string
-}
-
-// Remove a contact from one list's Resend audience. Suppress first so a failed
-// delete still stops mail, then delete. Best-effort, never throws. The reconcile
-// sweep suppresses any survivor, since Supabase no longer holds the old address.
-async function removeFromAudience(list: ListDef, email: string): Promise<void> {
-  try {
-    const resend = new Resend(process.env.RESEND_API_KEY)
-    const audienceId = await resolveAudienceId(resend, list)
-    if (!audienceId) return
-    try {
-      await resend.contacts.update({ audienceId, email, unsubscribed: true })
-    } catch {
-      // Not present in this audience is fine.
-    }
-    try {
-      await resend.contacts.remove({ audienceId, email })
-    } catch (err) {
-      const m = err instanceof Error ? err.message : ''
-      if (!/not found|404/i.test(m)) console.error('removeFromAudience remove:', m)
-    }
-  } catch (err) {
-    console.error('removeFromAudience failed:', err instanceof Error ? err.message : err)
-  }
 }
 
 // Start a change. Validates the new address, enforces the rate limits, cancels
@@ -576,7 +506,7 @@ export async function requestEmailChange(opts: {
 // it is still pending and unexpired, then updates Supabase first (canonical).
 // The UNIQUE(email) constraint surfaces the already-on-file collision, which is
 // rejected cleanly and never merged here. On success the Resend mirror adds the
-// new address to the audiences its tags claim and removes the old address.
+// new address to the segments its tags claim and removes the old address.
 export async function confirmEmailChange(opts: {
   secret: string
   ip?: string | null
@@ -675,12 +605,7 @@ export async function confirmEmailChange(opts: {
   await supabase.from('email_change_requests').update({ confirmed_at: nowIso }).eq('id', request.id)
 
   const contactView = { unsubscribed, paused_until: pausedUntil, tags }
-  for (const list of LISTS) {
-    if (!isSuppressedForList(contactView, list.tag)) {
-      await flipAudience(list, newEmail, false)
-    }
-    await removeFromAudience(list, oldEmail)
-  }
+  await moveAddress(LISTS.filter((l) => !isSuppressedForList(contactView, l.tag)), oldEmail, newEmail)
 
   await writeAudit(supabase, { email: newEmail, action: 'email_change_confirmed', detail: { oldEmail }, ip })
   await writeAudit(supabase, { email: oldEmail, action: 'email_change_applied', detail: { newEmail }, ip })

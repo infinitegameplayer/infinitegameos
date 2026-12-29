@@ -1,12 +1,12 @@
 // Resend Broadcasts API client. Thin wrapper over the SDK that returns
 // typed result objects with consistent error shape. Used by the
 // /api/internal/broadcast-trigger route to create and send Broadcasts to
-// the Infinite Game audience.
+// the Infinite Game segment.
 
 import { Resend } from 'resend'
 
 export type CreateBroadcastInput = {
-  audienceId: string
+  segmentId: string
   subject: string
   html: string
   from: string
@@ -35,7 +35,7 @@ export async function createBroadcast(
   const resend = new Resend(getApiKey())
   try {
     const result = await resend.broadcasts.create({
-      audienceId: input.audienceId,
+      segmentId: input.segmentId,
       from: input.from,
       replyTo: input.replyTo,
       subject: input.subject,

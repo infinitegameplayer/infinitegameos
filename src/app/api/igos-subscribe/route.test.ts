@@ -7,7 +7,8 @@ vi.hoisted(() => {
 })
 
 const send = vi.fn(async () => ({}))
-const create = vi.fn(async () => ({}))
+const add = vi.fn(async (_ref: { audienceName: string }, _person: { email: string }) => {})
+let leftOutside = false
 let prior: { unsubscribed: boolean; first_name: string | null; tags: string[] } | null = null
 const insert = vi.fn(async () => ({ error: null }))
 
@@ -15,9 +16,9 @@ vi.mock('@/lib/bot-guard', () => ({ refuseBots: async () => null }))
 vi.mock('resend', () => ({
   Resend: class {
     emails = { send }
-    contacts = { create }
   },
 }))
+vi.mock('@/lib/resend-segments', () => ({ addToSegment: (...a: Parameters<typeof add>) => add(...a), hasLeftEverything: async () => leftOutside }))
 vi.mock('@/lib/unsubscribe-token', () => ({ signEmailToken: () => 't', signExpiringToken: () => 't' }))
 vi.mock('@/lib/supabase', () => ({
   getSupabaseAdmin: () => ({
@@ -37,7 +38,8 @@ function post(body: Record<string, unknown>) {
 
 beforeEach(() => {
   send.mockClear()
-  create.mockClear()
+  add.mockClear()
+  leftOutside = false
   insert.mockClear()
   prior = null
 })
@@ -48,6 +50,15 @@ describe('igos-subscribe', () => {
     expect(await res.json()).toEqual({ ok: true })
     expect(insert).toHaveBeenCalledTimes(1)
     expect(send).toHaveBeenCalledTimes(1)
+    expect(add.mock.calls.map(([ref, p]) => [ref.audienceName, p.email])).toEqual([['Infinite Game', 'new@example.com']])
+  })
+
+  it('sends the way back, not a re-add, to someone who left through their mail app', async () => {
+    prior = { unsubscribed: false, first_name: null, tags: ['infinite_game_subscriber'] }
+    leftOutside = true
+    await post({ email: 'out@example.com' })
+    expect((send.mock.calls[0] as unknown as [{ subject: string }])[0].subject).toBe('Want back in?')
+    expect(add).not.toHaveBeenCalled()
   })
 
   it('does not add or re-welcome someone already on the list', async () => {
@@ -55,7 +66,7 @@ describe('igos-subscribe', () => {
     const res = await post({ email: 'on@example.com' })
     expect(await res.json()).toEqual({ ok: true, alreadySubscribed: true })
     expect(send).not.toHaveBeenCalled()
-    expect(create).not.toHaveBeenCalled()
+    expect(add).not.toHaveBeenCalled()
   })
 
   it('sends the welcome-back email, not a re-add, to an unsubscribed contact', async () => {
@@ -64,7 +75,7 @@ describe('igos-subscribe', () => {
     expect(await res.json()).toEqual({ ok: true })
     expect(send).toHaveBeenCalledTimes(1)
     expect((send.mock.calls[0] as unknown as [{ subject: string }])[0].subject).toBe('Want back in?')
-    expect(create).not.toHaveBeenCalled()
+    expect(add).not.toHaveBeenCalled()
   })
 
   it('asks a typed form posted inside the fill-time window to send again', async () => {
@@ -84,7 +95,7 @@ describe('igos-subscribe', () => {
     expect(await res.json()).toEqual({ ok: true, status: 'held' })
     expect((insert.mock.calls[0] as unknown as [{ form_id: string; fields: Record<string, string> }])[0].fields.possibleSpam).toBeTruthy()
     expect(insert).toHaveBeenCalledTimes(1)
-    expect(create).not.toHaveBeenCalled()
+    expect(add).not.toHaveBeenCalled()
     expect(send).toHaveBeenCalledTimes(1)
     const note = (send.mock.calls[0] as unknown as [{ to: string; subject: string }])[0]
     expect(note.to).not.toBe('maybe@example.com')
