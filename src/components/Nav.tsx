@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { usePhoneMenu } from '@/lib/phone-menu'
 
 const navLinks = [
   { href: '/infinite-game', label: 'Infinite Game' },
@@ -17,6 +18,10 @@ const navLinks = [
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+  usePhoneMenu(menuOpen, headerRef, buttonRef, closeMenu)
   const pathname = usePathname()
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + '/')
@@ -29,6 +34,7 @@ export default function Nav() {
 
   return (
     <header
+      ref={headerRef}
       style={{
         position: 'fixed',
         top: 0,
@@ -115,11 +121,13 @@ export default function Nav() {
 
         {/* Mobile hamburger */}
         <button
-          className="md:hidden"
+          className="flex md:hidden"
           onClick={() => setMenuOpen(!menuOpen)}
+          ref={buttonRef}
           aria-label="Toggle menu"
+          aria-expanded={menuOpen}
+          aria-controls="phone-menu"
           style={{
-            display: 'flex',
             flexDirection: 'column',
             gap: '5px',
             padding: '8px',
@@ -155,6 +163,8 @@ export default function Nav() {
       {/* Mobile menu */}
       {menuOpen && (
         <div
+          id="phone-menu"
+          className="md:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain"
           style={{
             borderTop: '1px solid rgba(226, 232, 240, 0.06)',
             padding: '0.75rem 1rem 1.25rem',
