@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const rpc = vi.fn()
@@ -34,5 +34,17 @@ describe('ipMarker', () => {
     const writes = src.match(/^\s*(?:requester_ip|ip): .*$/gm) ?? []
     expect(writes.length).toBeGreaterThanOrEqual(2)
     for (const w of writes) expect(w).toMatch(/marker/i)
+  })
+
+  // A route that reads the address and writes a row itself has to go through the
+  // marker. request-link did not, and a test of one file missed it (2026-12-29).
+  it('stands between the address and every row a route writes itself', () => {
+    const routes = (readdirSync('src/app/api', { recursive: true }) as string[]).filter((f) => f.endsWith('route.ts'))
+    const both = routes.filter((f) => {
+      const src = readFileSync(join('src/app/api', f), 'utf8')
+      return /headers\.get\('x-(?:forwarded-for|real-ip)'\)/.test(src) && /\.(?:insert|upsert|update)\(/.test(src)
+    })
+    expect(both.length).toBeGreaterThan(0)
+    for (const f of both) expect(readFileSync(join('src/app/api', f), 'utf8'), f).toMatch(/= await ipMarker\(req\.headers\.get\(/)
   })
 })

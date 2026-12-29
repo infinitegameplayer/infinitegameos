@@ -163,9 +163,10 @@ export async function POST(req: NextRequest) {
   try {
     const { email, firstName, honeypot, openedAt, sentAt, source } = payload
     // The one-tap join page (/updates/join) arrives prefilled, so there is no
-    // typing to time: its client sends no times and a quick tap is welcome.
-    const oneTap = source === '/updates/join' && openedAt === undefined && sentAt === undefined && !honeypot
-    const screening = oneTap ? ({ verdict: 'clear' } as const) : screenPost({ honeypot, openedAt, sentAt })
+    // typing to time: its client sends no times and a quick tap is welcome. A
+    // filled trap there is still held, never dropped for the missing times.
+    const oneTap = source === '/updates/join' && openedAt === undefined && sentAt === undefined
+    const screening = oneTap ? screenPost({ honeypot, openedAt: 0, sentAt: 60_000 }) : screenPost({ honeypot, openedAt, sentAt })
     if (screening.verdict === 'drop') return NextResponse.json({ ok: true }, { status: 200 })
     if (screening.verdict === 'too-quick') {
       return NextResponse.json({ error: TOO_QUICK_MESSAGE }, { status: TOO_QUICK_STATUS })

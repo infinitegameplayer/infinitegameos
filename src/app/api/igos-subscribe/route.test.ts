@@ -77,7 +77,7 @@ describe('igos-subscribe', () => {
   // A suspected post is held for a person, never dropped (King-ruled 2026-12-29).
   it.each([
     ['a filled trap', { honeypot: 'https://x.example' }],
-    ['a one-tap post with a filled trap', { honeypot: 'x', openedAt: 1, sentAt: 9000, source: '/updates/join' }],
+    ['a one-tap post with a filled trap', { honeypot: 'x', source: '/updates/join' }],
     ['a post with no send time', { sentAt: undefined }],
   ])('holds %s: saved, shown to Lane marked, nothing sent to the reader', async (_name, extra) => {
     const res = await post({ email: 'maybe@example.com', ...extra })
