@@ -8,6 +8,8 @@ const markdownAcceptRegex =
   '(?=.*(?:text/plain|text/markdown))(?!.*text/html.*(?:text/plain|text/markdown)).*'
 
 const nextConfig: NextConfig = {
+  // The footer's year at build time (src/components/CopyrightYear.tsx).
+  env: { BUILD_YEAR: String(new Date().getFullYear()) },
   // The 15-Hour Week's card pages render per request and read their drawings
   // from disk, so the host has to ship those files with the function.
   outputFileTracingIncludes: {
