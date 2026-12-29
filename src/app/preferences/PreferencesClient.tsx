@@ -274,6 +274,7 @@ function PreferenceManager({ email, token, maskedEmail, lists, currentSite, paus
                   value={newEmailInput}
                   onChange={(e) => setNewEmailInput(e.target.value)}
                   placeholder="new@example.com"
+                  aria-label="New email address"
                   data-private
                   style={{
                     flex: 1,
@@ -464,6 +465,7 @@ function FreshLinkFallback({ prefillEmail }: { prefillEmail?: string }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
+          aria-label="Your email"
           data-private
           style={{
             flex: 1,

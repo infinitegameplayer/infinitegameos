@@ -24,6 +24,7 @@ import {
   hashChangeSecret,
   EMAIL_CHANGE_TTL_SECONDS,
 } from '@/lib/unsubscribe-token'
+import { ipMarker } from '@/lib/ip-marker'
 
 export type ListKey = 'personal' | 'articles' | 'infinite_game' | 'sqhq'
 export type ListSite = 'lanebelone' | 'infinitegameos' | 'sqhq'
@@ -232,11 +233,12 @@ async function writeAudit(
   entry: { email: string; action: string; detail?: Record<string, unknown>; ip?: string | null },
 ): Promise<void> {
   try {
+    const marker = await ipMarker(entry.ip)
     await supabase.from('preference_audit').insert({
       email: entry.email,
       action: entry.action,
       detail: entry.detail ?? {},
-      ip: entry.ip ?? null,
+      ip: marker,
     })
   } catch (err) {
     console.error('preference_audit write failed:', err instanceof Error ? err.message : err)
@@ -507,6 +509,7 @@ export async function requestEmailChange(opts: {
   if (newEmail === oldEmail) return { ok: false, status: 'same-email' }
 
   const supabase = getSupabaseAdmin()
+  const marker = await ipMarker(ip)
 
   try {
     const since = new Date(Date.now() - CHANGE_RATE_WINDOW_MS).toISOString()
@@ -519,11 +522,11 @@ export async function requestEmailChange(opts: {
       await writeAudit(supabase, { email: oldEmail, action: 'email_change_rate_limited', detail: { by: 'email' }, ip })
       return { ok: false, status: 'rate-limited' }
     }
-    if (ip) {
+    if (marker) {
       const { count: ipCount } = await supabase
         .from('email_change_requests')
         .select('id', { count: 'exact', head: true })
-        .eq('requester_ip', ip)
+        .eq('requester_ip', marker)
         .gte('created_at', since)
       if ((ipCount ?? 0) >= CHANGE_MAX_PER_IP) {
         await writeAudit(supabase, { email: oldEmail, action: 'email_change_rate_limited', detail: { by: 'ip' }, ip })
@@ -556,7 +559,7 @@ export async function requestEmailChange(opts: {
       confirm_token_hash: hashChangeSecret(confirmSecret),
       cancel_token_hash: hashChangeSecret(cancelSecret),
       expires_at: expiresAt,
-      requester_ip: ip,
+      requester_ip: marker,
     })
     if (insErr) throw insErr
   } catch (err) {

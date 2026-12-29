@@ -6,6 +6,8 @@ import { getSupabaseAdmin } from '@/lib/supabase'
 import { signEmailToken, signExpiringToken } from '@/lib/unsubscribe-token'
 import { renderEmailShell } from '@/lib/email-shell'
 import { leftThisListBefore } from '@/lib/list-return'
+import { leaveHeaders } from '@/lib/one-click'
+import { screenPost, TOO_QUICK_MESSAGE, TOO_QUICK_STATUS } from '@/lib/form-screen'
 import {
   LIST_WELCOME_BACK_SUBJECT,
   WELCOME_SUBJECT,
@@ -24,6 +26,9 @@ const TAG = 'infinite_game_subscriber'
 // IGOS-only contacts at the mirror step. Phase 6 fold-in, fixed 2026-06-02.
 const SOURCE_SITE = 'igos'
 const SITE_URL = 'https://www.infinitegameos.io'
+// Where a held sign-up is shown to Lane. An ordinary one stays silent: the
+// welcome email is its confirmation.
+const OWNER_NOTIFY_TO = process.env.IGOS_FORM_NOTIFY_TO || REPLY_TO
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -51,6 +56,44 @@ function buildWelcomeBackHtml(opts: { unsubscribeUrl: string; preferencesUrl: st
     preferencesUrl: opts.preferencesUrl,
     preview: WELCOME_BACK_PREVIEW,
   })
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
+// A sign-up that looks automated (form-screen.ts): saved, shown to Lane, and
+// nothing sent to the address or added to a list. True when either landed.
+async function holdForLane(opts: { email: string; firstName?: string; source: string; why: string }): Promise<boolean> {
+  const askedFor = 'to join Infinite Game OS updates'
+  let landed = false
+  try {
+    const { error } = await getSupabaseAdmin().from('form_submissions').insert({
+      contact_email: opts.email,
+      form_id: 'igos-subscribe',
+      form_name: 'igos-subscribe',
+      fields: { email: opts.email, ...(opts.firstName ? { firstName: opts.firstName } : {}), source: opts.source, possibleSpam: opts.why, askedFor },
+      processed: false,
+    })
+    if (error) throw new Error(error.message)
+    landed = true
+  } catch (err) {
+    console.error('igos-subscribe held save error:', err instanceof Error ? err.message : err)
+  }
+  try {
+    const { error } = await new Resend(RESEND_API_KEY).emails.send({
+      from: FROM,
+      replyTo: opts.email,
+      to: OWNER_NOTIFY_TO,
+      subject: '[Possible spam] New infinitegameos.io signup',
+      html: `<p>This one may be spam: ${opts.why}. It is saved. Nothing was sent to the address and no list was joined, so anything it asked for is yours to do by hand.</p><p><strong>Name:</strong> ${escapeHtml(opts.firstName || 'Not provided')}<br><strong>Email:</strong> ${escapeHtml(opts.email)}<br><strong>From:</strong> ${escapeHtml(opts.source)}<br><strong>Asked for:</strong> ${askedFor}</p>`,
+    })
+    if (error) throw new Error(error.message)
+    landed = true
+  } catch (err) {
+    console.error('igos-subscribe held notice error:', err instanceof Error ? err.message : err)
+  }
+  return landed
 }
 
 function pathToSource(source: unknown): string {
@@ -118,17 +161,15 @@ export async function POST(req: NextRequest) {
   if (blocked) return blocked
 
   try {
-    const { email, firstName, honeypot, openedAt, source } = payload
-    // The fill-time check below catches scripts that post a typed form faster
-    // than a person can type. The one-tap join page (/updates/join) arrives
-    // prefilled, so its client sends no openedAt and a quick tap is not dropped.
-
-    if (typeof honeypot === 'string' && honeypot.trim().length > 0) {
-      return NextResponse.json({ ok: true }, { status: 200 })
-    }
-
-    if (typeof openedAt === 'number' && Date.now() - openedAt < 1500) {
-      return NextResponse.json({ ok: true }, { status: 200 })
+    const { email, firstName, honeypot, openedAt, sentAt, source } = payload
+    // The one-tap join page (/updates/join) arrives prefilled, so there is no
+    // typing to time: its client sends no times and a quick tap is welcome. A
+    // filled trap there is still held, never dropped for the missing times.
+    const oneTap = source === '/updates/join' && openedAt === undefined && sentAt === undefined
+    const screening = oneTap ? screenPost({ honeypot, openedAt: 0, sentAt: 60_000 }) : screenPost({ honeypot, openedAt, sentAt })
+    if (screening.verdict === 'drop') return NextResponse.json({ ok: true }, { status: 200 })
+    if (screening.verdict === 'too-quick') {
+      return NextResponse.json({ error: TOO_QUICK_MESSAGE }, { status: TOO_QUICK_STATUS })
     }
 
     if (typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
@@ -151,6 +192,13 @@ export async function POST(req: NextRequest) {
     const normalizedEmail = email.trim().toLowerCase()
     const normalizedFirstName = cleanName(firstName)
     const sourceForm = pathToSource(source)
+
+    if (screening.verdict === 'held') {
+      const landed = await holdForLane({ email: normalizedEmail, firstName: normalizedFirstName, source: sourceForm, why: screening.why })
+      return landed
+        ? NextResponse.json({ ok: true, status: 'held' }, { status: 200 })
+        : NextResponse.json({ error: 'Subscribe is offline. Try again later.' }, { status: 500 })
+    }
 
     // An address that unsubscribed is not re-added from this form. It gets one
     // welcome-back email and the response stays the same, so the form never
@@ -237,6 +285,7 @@ export async function POST(req: NextRequest) {
         to: normalizedEmail,
         subject: returning ? LIST_WELCOME_BACK_SUBJECT : WELCOME_SUBJECT,
         html: returning ? buildListWelcomeBackHtml(welcomeOpts) : buildWelcomeHtml(welcomeOpts),
+        headers: leaveHeaders(SITE_URL, normalizedEmail, 'infinite_game'),
       })
     } catch (err) {
       const m = err instanceof Error ? err.message : 'Unknown error'

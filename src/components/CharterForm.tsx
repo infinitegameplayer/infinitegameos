@@ -6,10 +6,11 @@
 // signup brings the companion guide and every new version, from Side Quest HQ.
 // When the forward fails, the form offers the Side Quest HQ door instead.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { usePostHog } from 'posthog-js/react'
 import { umamiTrack, umamiIdentify } from '@/lib/umami'
 import { markSubscribed } from '@/lib/bottom-bar'
+import { HELD_MESSAGE } from '@/lib/form-screen'
 
 const GUIDE_URL = 'https://www.sidequesthq.co/charter/guide'
 const FALLBACK_URL = 'https://www.sidequesthq.co/charter'
@@ -64,7 +65,8 @@ export default function CharterForm() {
   const [email, setEmail] = useState('')
   const [website, setWebsite] = useState('')
   const [openedAt] = useState(() => Date.now())
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted' | 'error' | 'forward_failed'>('idle')
+  const uid = useId()
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted' | 'held' | 'error' | 'forward_failed'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
 
   useEffect(() => {
@@ -101,6 +103,7 @@ export default function CharterForm() {
           firstName: firstName.trim() || undefined,
           honeypot: website,
           openedAt,
+          sentAt: Date.now(),
         }),
       })
       const body = await res.json().catch(() => ({}))
@@ -110,6 +113,10 @@ export default function CharterForm() {
           return
         }
         throw new Error(body?.error || `Submission failed (${res.status})`)
+      }
+      if (body?.status === 'held') {
+        setStatus('held')
+        return
       }
       setStatus('submitted')
       markSubscribed(window.localStorage, 'igos-charter')
@@ -126,6 +133,14 @@ export default function CharterForm() {
       setErrorMessage(err instanceof Error ? err.message : 'Unknown error')
       setStatus('error')
     }
+  }
+
+  if (status === 'held') {
+    return (
+      <p role="status" style={{ fontFamily: 'var(--font-body), Inter, system-ui, sans-serif', fontSize: '0.95rem', color: 'var(--color-text)', lineHeight: 1.65, margin: 0 }}>
+        {HELD_MESSAGE}
+      </p>
+    )
   }
 
   if (status === 'submitted') {
@@ -154,7 +169,9 @@ export default function CharterForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate data-bar-anchor="">
+      <label className="sr-only" htmlFor={`${uid}-first`}>First name (optional)</label>
       <input
+        id={`${uid}-first`}
         className="igos-subscribe-input"
         type="text"
         autoComplete="given-name"
@@ -167,6 +184,7 @@ export default function CharterForm() {
         className="igos-subscribe-input"
         type="email"
         aria-label="Email"
+        aria-describedby={status === 'error' ? `${uid}-error` : undefined}
         required
         autoComplete="email"
         placeholder="you@example.com"
@@ -189,7 +207,7 @@ export default function CharterForm() {
         name="website"
       />
       {status === 'error' && errorMessage && (
-        <div style={{ color: 'rgba(220,80,80,0.85)', fontSize: '0.85rem', marginBottom: '0.75rem' }}>{errorMessage}</div>
+        <div id={`${uid}-error`} role="alert" style={{ color: 'rgba(220,80,80,0.85)', fontSize: '0.85rem', marginBottom: '0.75rem' }}>{errorMessage}</div>
       )}
       <button
         type="submit"

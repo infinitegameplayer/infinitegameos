@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.hoisted(() => {
   process.env.RESEND_API_KEY = 'test-key'
+  process.env.UNSUBSCRIBE_SECRET = 'test-secret'
   process.env.RESEND_AUDIENCE_INFINITE_GAME_ID = 'aud'
 })
 
@@ -31,7 +32,7 @@ vi.mock('@/lib/supabase', () => ({
 import { POST } from './route'
 
 function post(body: Record<string, unknown>) {
-  return POST(new Request('http://x/api/igos-subscribe', { method: 'POST', body: JSON.stringify(body) }) as never)
+  return POST(new Request('http://x/api/igos-subscribe', { method: 'POST', body: JSON.stringify({ ...(body.source ? {} : { openedAt: Date.now() - 5000, sentAt: Date.now() }), ...body }) }) as never)
 }
 
 beforeEach(() => {
@@ -66,10 +67,35 @@ describe('igos-subscribe', () => {
     expect(create).not.toHaveBeenCalled()
   })
 
-  it('drops a typed form posted inside the fill-time window', async () => {
+  it('asks a typed form posted inside the fill-time window to send again', async () => {
     const res = await post({ email: 'fast@example.com', openedAt: Date.now() })
-    expect(await res.json()).toEqual({ ok: true })
+    expect(res.status).toBe(422)
+    expect(insert).not.toHaveBeenCalled()
     expect(send).not.toHaveBeenCalled()
+  })
+
+  // A suspected post is held for a person, never dropped (King-ruled 2026-12-29).
+  it.each([
+    ['a filled trap', { honeypot: 'https://x.example' }],
+    ['a one-tap post with a filled trap', { honeypot: 'x', source: '/updates/join' }],
+    ['a post with no send time', { sentAt: undefined }],
+  ])('holds %s: saved, shown to Lane marked, nothing sent to the reader', async (_name, extra) => {
+    const res = await post({ email: 'maybe@example.com', ...extra })
+    expect(await res.json()).toEqual({ ok: true, status: 'held' })
+    expect((insert.mock.calls[0] as unknown as [{ form_id: string; fields: Record<string, string> }])[0].fields.possibleSpam).toBeTruthy()
+    expect(insert).toHaveBeenCalledTimes(1)
+    expect(create).not.toHaveBeenCalled()
+    expect(send).toHaveBeenCalledTimes(1)
+    const note = (send.mock.calls[0] as unknown as [{ to: string; subject: string }])[0]
+    expect(note.to).not.toBe('maybe@example.com')
+    expect(note.subject).toMatch(/^\[Possible spam\]/)
+  })
+
+  it('puts the two unsubscribe headers on the welcome', async () => {
+    await post({ email: 'new@example.com' })
+    const mail = (send.mock.calls[0] as unknown as [{ headers: Record<string, string> }])[0]
+    expect(mail.headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click')
+    expect(mail.headers['List-Unsubscribe']).toMatch(/^<https:\/\/www\.infinitegameos\.io\/api\/unsubscribe\/one-click\?/)
   })
 
   it('accepts a prefilled one-tap post that carries no openedAt', async () => {

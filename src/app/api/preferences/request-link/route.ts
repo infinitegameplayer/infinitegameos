@@ -7,6 +7,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { refuseBots } from '@/lib/bot-guard'
+import { ipMarker } from '@/lib/ip-marker'
 import { Resend } from 'resend'
 import {
   signExpiringToken,
@@ -36,7 +37,8 @@ export async function POST(req: NextRequest) {
   // Identical response for every input. The page learns nothing here.
   if (!email || !EMAIL_REGEX.test(email)) return NextResponse.json({ ok: true })
 
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null
+  // The daily marker, never the address: it is stored and counted below.
+  const ip = await ipMarker(req.headers.get('x-forwarded-for')?.split(',')[0]?.trim())
   const supabase = getSupabaseAdmin()
 
   // Rate limit the fresh-link send. The mail-bomb surface is repeated sends to a

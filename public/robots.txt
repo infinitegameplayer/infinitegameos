@@ -72,6 +72,9 @@ Allow: /
 User-agent: Google-NotebookLM
 Allow: /
 
+User-agent: Google-GeminiNotebook
+Allow: /
+
 User-agent: Google-Agent
 Allow: /
 

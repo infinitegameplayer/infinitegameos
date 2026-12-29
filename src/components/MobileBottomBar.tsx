@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { nextBarState, isDismissed, dismiss, isSubscribed, markSubscribed } from '@/lib/bottom-bar'
 import { umamiTrack } from '@/lib/umami'
+import { HELD_MESSAGE } from '@/lib/form-screen'
 
 // The mobile bottom bar: a thin floating bar that fades in once the page's own
 // form or callout has scrolled away (or after one screen when it sits lower),
@@ -85,7 +86,8 @@ export default function MobileBottomBar(props: MobileBottomBarProps) {
   const [email, setEmail] = useState('')
   const [website, setWebsite] = useState('')
   const [openedAt] = useState(() => Date.now())
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted' | 'forward_failed' | 'error'>('idle')
+  const lineId = useId()
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted' | 'held' | 'forward_failed' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
   const shownRef = useRef(false)
   const focusedRef = useRef(false)
@@ -197,6 +199,7 @@ export default function MobileBottomBar(props: MobileBottomBarProps) {
           email: email.trim(),
           honeypot: website,
           openedAt,
+          sentAt: Date.now(),
           ...(props.sendSource ? { source: window.location.pathname } : {}),
         }),
       })
@@ -207,6 +210,10 @@ export default function MobileBottomBar(props: MobileBottomBarProps) {
           return
         }
         throw new Error(body?.error || `Submission failed (${res.status})`)
+      }
+      if (body?.status === 'held') {
+        setStatus('held')
+        return
       }
       markSubscribed(window.localStorage, props.list)
       umamiTrack('bottom_bar_signup', { kind: barKey, path: window.location.pathname, layout: layoutNow() })
@@ -238,6 +245,8 @@ export default function MobileBottomBar(props: MobileBottomBarProps) {
         </div>
       </div>
     )
+  } else if (status === 'held') {
+    body = <div className="kbar-note kbar-thanks" role="status">{HELD_MESSAGE}</div>
   } else if (status === 'submitted') {
     body = <div className="kbar-note kbar-thanks">{props.thanks}</div>
   } else if (status === 'forward_failed') {
@@ -253,7 +262,7 @@ export default function MobileBottomBar(props: MobileBottomBarProps) {
   } else {
     body = (
       <div className="kbar-body">
-        <div className="kbar-line" style={status === 'error' ? { color: 'rgba(240, 130, 110, 0.95)' } : undefined}>
+        <div id={lineId} className="kbar-line" role={status === 'error' ? 'alert' : undefined} style={status === 'error' ? { color: 'rgba(240, 130, 110, 0.95)', whiteSpace: 'normal' } : undefined}>
           {status === 'error' && errorMessage ? errorMessage : props.line}
         </div>
         <form onSubmit={onSignup} noValidate className="kbar-form">
@@ -262,6 +271,7 @@ export default function MobileBottomBar(props: MobileBottomBarProps) {
             required
             autoComplete="email"
             aria-label="Email"
+            aria-describedby={status === 'error' ? lineId : undefined}
             placeholder={props.placeholder}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
