@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import CopyrightYear from './CopyrightYear'
 
 const ecosystemLinks = [
   {
@@ -270,7 +271,7 @@ export default function Footer() {
               color: 'var(--color-muted)',
             }}
           >
-            &copy; 2026 Infinite Game OS, the open library of{' '}
+            &copy; <CopyrightYear /> Infinite Game OS, the open library of{' '}
             <a
               href="https://www.lanebelone.com"
               style={{ color: 'rgba(226, 232, 240, 0.5)' }}
