@@ -1,7 +1,13 @@
 {
-  "generated": "2026-12-21T23:53:16.148Z",
+  "generated": "2026-12-29T20:26:05.107Z",
   "source_codex": "Council Chamber/Codices/Web Strategy Codex.md#V.1",
   "names": [
+    {
+      "name": "Google-GeminiNotebook",
+      "owner": "Google",
+      "class": "User-fetch (Gemini Notebook, formerly NotebookLM)",
+      "ua_token": true
+    },
     {
       "name": "Meta-ExternalFetcher",
       "owner": "Meta",
@@ -19,6 +25,12 @@
       "owner": "Apple",
       "class": "Training (Apple Intelligence)",
       "ua_token": false
+    },
+    {
+      "name": "Google-NotebookLM",
+      "owner": "Google",
+      "class": "User-fetch (former name, now `Google-GeminiNotebook`)",
+      "ua_token": true
     },
     {
       "name": "Claude-SearchBot",
@@ -57,6 +69,12 @@
       "ua_token": true
     },
     {
+      "name": "DuckAssistBot",
+      "owner": "DuckDuckGo",
+      "class": "User-fetch (AI answers, no training)",
+      "ua_token": true
+    },
+    {
       "name": "OAI-SearchBot",
       "owner": "OpenAI",
       "class": "Search",
@@ -67,6 +85,12 @@
       "owner": "Perplexity",
       "class": "Search",
       "ua_token": true
+    },
+    {
+      "name": "anthropic-ai",
+      "owner": "Anthropic",
+      "class": "Undocumented (reported retired)",
+      "ua_token": false
     },
     {
       "name": "ChatGPT-User",
@@ -105,10 +129,22 @@
       "ua_token": true
     },
     {
+      "name": "Amazonbot",
+      "owner": "Amazon",
+      "class": "Product improvement (may train)",
+      "ua_token": true
+    },
+    {
       "name": "ClaudeBot",
       "owner": "Anthropic",
       "class": "Training",
       "ua_token": true
+    },
+    {
+      "name": "cohere-ai",
+      "owner": "Cohere (by third parties)",
+      "class": "Undocumented",
+      "ua_token": false
     },
     {
       "name": "Googlebot",
@@ -123,9 +159,27 @@
       "ua_token": true
     },
     {
+      "name": "BraveBot",
+      "owner": "Brave (by third parties)",
+      "class": "Undocumented",
+      "ua_token": false
+    },
+    {
       "name": "Bingbot",
       "owner": "Microsoft",
       "class": "Search",
+      "ua_token": true
+    },
+    {
+      "name": "Diffbot",
+      "owner": "Diffbot",
+      "class": "Search (no training)",
+      "ua_token": true
+    },
+    {
+      "name": "AI2Bot",
+      "owner": "Ai2",
+      "class": "Training",
       "ua_token": true
     },
     {
@@ -679,7 +733,7 @@
       ],
       "source": "https://developers.google.com/static/search/apis/ipranges/googlebot.json",
       "status": "complete",
-      "list_time": "2026-12-21T15:56:11.000000",
+      "list_time": "2026-12-29T15:56:11.000000",
       "ipv4": [
         "192.178.4.0/27",
         "192.178.4.128/27",
@@ -1008,7 +1062,7 @@
       "agents": [],
       "source": "https://developers.google.com/static/search/apis/ipranges/special-crawlers.json",
       "status": "complete",
-      "list_time": "2026-12-21T15:56:11.000000",
+      "list_time": "2026-12-29T15:56:11.000000",
       "ipv4": [
         "108.177.2.0/27",
         "108.177.2.128/27",
@@ -1292,7 +1346,7 @@
       "agents": [],
       "source": "https://developers.google.com/static/search/apis/ipranges/user-triggered-fetchers.json",
       "status": "complete",
-      "list_time": "2026-12-21T15:56:11.000000",
+      "list_time": "2026-12-29T15:56:11.000000",
       "ipv4": [
         "107.178.192.0/27",
         "107.178.192.128/27",
@@ -2402,7 +2456,7 @@
       ],
       "source": "https://developers.google.com/static/search/apis/ipranges/user-triggered-fetchers-google.json",
       "status": "complete",
-      "list_time": "2026-12-21T15:56:11.000000",
+      "list_time": "2026-12-29T15:56:11.000000",
       "ipv4": [
         "142.250.32.0/27",
         "142.250.32.128/27",

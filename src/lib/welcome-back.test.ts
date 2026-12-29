@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
   process.env.RESEND_API_KEY = 'test-key'
+  process.env.UNSUBSCRIBE_SECRET = 'test-secret'
   process.env.RESEND_AUDIENCE_INFINITE_GAME_ID = 'aud'
 })
 
@@ -47,7 +48,7 @@ import { buildBroadcastBody } from './igos-broadcast'
 import { renderEmailShell } from './email-shell'
 
 function post(body: Record<string, unknown>) {
-  return POST(new Request('http://x/api/igos-subscribe', { method: 'POST', body: JSON.stringify(body) }) as never)
+  return POST(new Request('http://x/api/igos-subscribe', { method: 'POST', body: JSON.stringify({ openedAt: Date.now() - 5000, sentAt: Date.now(), ...body }) }) as never)
 }
 
 beforeEach(() => {

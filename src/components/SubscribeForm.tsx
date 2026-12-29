@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { usePostHog } from 'posthog-js/react'
 import { umamiTrack, umamiIdentify } from '@/lib/umami'
 import { markSubscribed } from '@/lib/bottom-bar'
+import { HELD_MESSAGE } from '@/lib/form-screen'
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
@@ -48,7 +49,8 @@ export default function SubscribeForm({ prefilledEmail }: { prefilledEmail?: str
   const [already, setAlready] = useState(false)
   const [website, setWebsite] = useState('')
   const [openedAt] = useState(() => Date.now())
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted' | 'error'>('idle')
+  const uid = useId()
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted' | 'held' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
 
   useEffect(() => {
@@ -87,6 +89,7 @@ export default function SubscribeForm({ prefilledEmail }: { prefilledEmail?: str
           // A prefilled one-tap join has no typing time to measure, and the
           // route skips its fill-time check when openedAt is absent.
           openedAt: prefilledEmail ? undefined : openedAt,
+          sentAt: prefilledEmail ? undefined : Date.now(),
           source:
             typeof window !== 'undefined'
               ? window.location.pathname
@@ -104,6 +107,10 @@ export default function SubscribeForm({ prefilledEmail }: { prefilledEmail?: str
         throw new Error(body?.error || `Submission failed (${res.status})`)
       }
       const result = await res.json().catch(() => ({}))
+      if (result?.status === 'held') {
+        setStatus('held')
+        return
+      }
       setAlready(result?.alreadySubscribed === true)
       setStatus('submitted')
       markSubscribed(window.localStorage, 'igos-subscribe')
@@ -126,9 +133,10 @@ export default function SubscribeForm({ prefilledEmail }: { prefilledEmail?: str
     }
   }
 
-  if (status === 'submitted') {
+  if (status === 'submitted' || status === 'held') {
     return (
       <div
+        role="status"
         style={{
           marginTop: '2rem',
           padding: '1.75rem',
@@ -147,7 +155,9 @@ export default function SubscribeForm({ prefilledEmail }: { prefilledEmail?: str
             margin: 0,
           }}
         >
-          {already
+          {status === 'held'
+            ? HELD_MESSAGE
+            : already
             ? 'You are already on the list. The next dispatch arrives from inside the practice.'
             : 'You are in. The welcome note is landing now. The next dispatch arrives from inside the practice.'}
         </p>
@@ -198,7 +208,9 @@ export default function SubscribeForm({ prefilledEmail }: { prefilledEmail?: str
           </p>
         ) : (
           <>
+            <label className="sr-only" htmlFor={`${uid}-first`}>First name (optional)</label>
             <input
+              id={`${uid}-first`}
               className="igos-subscribe-input"
               type="text"
               autoComplete="given-name"
@@ -211,6 +223,7 @@ export default function SubscribeForm({ prefilledEmail }: { prefilledEmail?: str
               className="igos-subscribe-input"
               type="email"
               aria-label="Email"
+              aria-describedby={status === 'error' ? `${uid}-error` : undefined}
               required
               autoComplete="email"
               placeholder="you@example.com"
@@ -236,6 +249,8 @@ export default function SubscribeForm({ prefilledEmail }: { prefilledEmail?: str
         />
         {status === 'error' && errorMessage && (
           <div
+            id={`${uid}-error`}
+            role="alert"
             style={{
               color: 'rgba(220,80,80,0.85)',
               fontSize: '0.85rem',

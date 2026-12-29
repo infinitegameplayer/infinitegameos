@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { refuseBots } from '@/lib/bot-guard'
+import { TOO_QUICK_MESSAGE, TOO_QUICK_STATUS } from '@/lib/form-screen'
 
 // Your AI's Charter signup. The form on /charter posts here, same origin, and
 // this route forwards server to server to Side Quest HQ's form intake, which
 // owns the list, the markers, the delivery email and the follow-ups. Neither
 // site's CSP or CORS changes: the browser only ever talks to this site.
 //
-// The honeypot and openedAt travel intact so Side Quest HQ's bot checks run
+// The honeypot and both times travel intact so Side Quest HQ's bot checks run
 // exactly as they do for its own forms. The Origin header names this site,
 // which is what the sqhq-builders-gift form config allows.
 //
@@ -22,7 +23,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export async function POST(req: NextRequest) {
   const blocked = await refuseBots({ route: '/api/charter-signup' })
   if (blocked) return blocked
-  let body: { email?: unknown; firstName?: unknown; honeypot?: unknown; openedAt?: unknown }
+  let body: { email?: unknown; firstName?: unknown; honeypot?: unknown; openedAt?: unknown; sentAt?: unknown }
   try {
     body = await req.json()
   } catch {
@@ -40,6 +41,7 @@ export async function POST(req: NextRequest) {
     firstName: typeof body.firstName === 'string' && body.firstName.trim() ? body.firstName.trim() : undefined,
     honeypot: typeof body.honeypot === 'string' ? body.honeypot : '',
     openedAt: typeof body.openedAt === 'number' ? body.openedAt : undefined,
+    sentAt: typeof body.sentAt === 'number' ? body.sentAt : undefined,
   }
 
   try {
@@ -57,12 +59,16 @@ export async function POST(req: NextRequest) {
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: 'no-store',
     })
+    if (res.status === TOO_QUICK_STATUS) {
+      return NextResponse.json({ error: TOO_QUICK_MESSAGE }, { status: TOO_QUICK_STATUS })
+    }
     if (!res.ok) {
       const detail = await res.text().catch(() => '')
       console.error(`charter-signup forward failed: ${res.status} ${detail.slice(0, 200)}`)
       return NextResponse.json({ error: 'forward_failed' }, { status: 502 })
     }
-    return NextResponse.json({ ok: true })
+    const landed = await res.json().catch(() => ({}))
+    return NextResponse.json(landed?.status === 'held' ? { ok: true, status: 'held' } : { ok: true })
   } catch (err) {
     const m = err instanceof Error ? err.message : 'Unknown error'
     console.error('charter-signup forward error:', m)
