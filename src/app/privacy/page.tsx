@@ -50,7 +50,7 @@ const sections = [
   {
     h: 'Infinite Game OS updates',
     p: [
-      'When you subscribe to updates, we collect your email address and, if you give it, your first name. They are stored in our own database and with Resend, the service that sends the emails. You get a welcome email, then updates as they ship.',
+      'When you subscribe to updates, we collect your email address and, if you give it, your first name. They are stored in our own database and with Resend, the service that sends the emails. You get a welcome email, then updates as they ship. A sign-up that looks automated is marked as possible spam. A person reads it before anything is sent.',
     ],
   },
   {
@@ -71,7 +71,7 @@ const sections = [
     p: [
       'This site uses Umami and PostHog to understand how people find and use it: pages viewed, clicks and, in PostHog, recordings of how a page is used, with everything typed into a form masked. PostHog keeps an identifier in your browser. Umami sets no cookies. The site also keeps a short note in your browser of how you first arrived (a link’s campaign tags and the site that sent you) for up to a year, and passes it along when you follow a link to lanebelone.com or sidequesthq.co.',
       'When you sign up for updates or for the Charter, your email is linked to your analytics activity, so we can see which pages lead to a signup. Neither tool runs on the email preferences page.',
-      'Our server also keeps a short record of each page request: the page, the time, the kind of software that asked for it (a browser, a search engine or an AI agent), the browser family, the site that linked to it, the country and a marker that changes every day. The same marker is used on lanebelone.com, sidequesthq.co and infinitegameos.io, so a path between the three sites can be counted within a day. The record holds no name or email, but if your email is linked to your analytics activity, the two could be matched by the time of a visit. Your IP address is never stored.',
+      'Our server also keeps a short record of each page request: the page, the time, the kind of software that asked for it (a browser, a search engine or an AI agent), the browser family, the site that linked to it, the country and a marker that changes every day. The same marker is used on lanebelone.com, sidequesthq.co and infinitegameos.io, so a path between the three sites can be counted within a day. The record holds no name or email, but if your email is linked to your analytics activity, the two could be matched by the time of a visit. Our own database keeps no IP address. In its place we keep a marker that changes every day.',
     ],
   },
   {
@@ -84,7 +84,13 @@ const sections = [
   {
     h: 'Leaving',
     p: [
-      'Every email carries an unsubscribe link, and the preferences page lets you choose what you receive. To have your details removed entirely, write to the address below.',
+      'Every update carries an unsubscribe link. The preferences page lets you choose what you receive. To have your details removed entirely, write to the address below.',
+    ],
+  },
+  {
+    h: 'Who handles it for us',
+    p: [
+      'A few companies handle information for us so the site can work. Vercel hosts the site, and its bot check reads details of your browser when you send a form, to tell a person from a script. Supabase hosts our database. Resend sends our emails and keeps your name and email address if you join a list. Umami and PostHog provide the analytics described above. Each of them can see your IP address when your browser reaches it.',
     ],
   },
   {

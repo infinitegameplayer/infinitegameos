@@ -1,4 +1,4 @@
-// The privacy page says an IP address is never stored. The preference routes
+// The privacy page says our database keeps no IP address. The preference routes
 // still need to tell one connection from another for an hour, to slow down
 // somebody asking for many email changes. They store this instead: the daily
 // marker the agent log and The 15-Hour Week use (agent-log/salt.ts). Its salt is
