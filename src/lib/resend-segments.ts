@@ -59,11 +59,14 @@ async function guarded<T>(what: string, fallback: T, run: (resend: Resend) => Pr
 }
 
 // The person asked to be on this list and proved it is them. Adds them to the
-// segment and takes the flag down.
-export async function joinSegment(ref: SegmentRef, person: Person): Promise<void> {
+// segment and takes the flag down. Someone coming back after leaving everything
+// asked for this one list, so the segments they were still in are passed as
+// `leave` and go first: taking the flag down would switch those back on.
+export async function joinSegment(ref: SegmentRef, person: Person, leave: SegmentRef[] = []): Promise<void> {
   await guarded('join', undefined, async (resend) => {
     const id = await segmentId(resend, ref)
     if (!id) return
+    for (const other of leave) await leaveSegment(other, person.email)
     report('join create', await resend.contacts.create({ ...person, unsubscribed: false, segments: [{ id }] }))
     // create also updates a person Resend already knows (observed 2026-12-29),
     // but its docs don't say so. This line holds if that ever changes.
@@ -78,6 +81,9 @@ export async function addToSegment(ref: SegmentRef, person: Person): Promise<voi
     if (!id) return
     const added = await resend.contacts.segments.add({ email: person.email, segmentId: id })
     if (!isMissing(added)) return report('add', added)
+    // "Missing" can mean the segment. Only a person Resend truly does not hold is
+    // created, since creating one it does hold would take their flag down.
+    if (!isMissing(await resend.contacts.get({ email: person.email }))) return report('add', added)
     report('add create', await resend.contacts.create({ ...person, unsubscribed: false, segments: [{ id }] }))
   })
 }
@@ -125,7 +131,9 @@ export async function moveAddress(refs: SegmentRef[], oldEmail: string, newEmail
         const id = await segmentId(resend, ref)
         if (id) segments.push({ id })
       }
-      report('move create', await resend.contacts.create({ email: newEmail, unsubscribed: staysOff, segments }))
+      const moved = await resend.contacts.create({ email: newEmail, unsubscribed: staysOff, segments })
+      // The old address may hold the only record of a leave, so it stays.
+      if (moved.error) return report('move create', moved)
     }
     // Flag first, so a failed delete still stops mail to the old address.
     const off = await resend.contacts.update({ email: oldEmail, unsubscribed: true })

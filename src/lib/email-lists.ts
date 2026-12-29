@@ -97,6 +97,18 @@ export function getListByTag(tag: string): ListDef | undefined {
   return LISTS.find((l) => l.tag === tag)
 }
 
+// Someone who left everything and comes back to one list comes back to that one.
+// Their other list tags were kept as a record and go now, or the next letter to
+// each would reach them again.
+export function tagsAfterJoin(tags: string[], tag: string, leftEverything: boolean): string[] {
+  const kept = leftEverything ? tags.filter((t) => t === tag || !getListByTag(t)) : tags
+  return kept.includes(tag) ? kept : [...kept, tag]
+}
+
+export function otherLists(tag: string): ListDef[] {
+  return LISTS.filter((l) => l.tag !== tag)
+}
+
 // Partial mask for confirmation display. The preference page shows this, never
 // the full address in visible text. Keeps the first and last character of the
 // local part and the domain shape so the human recognizes their own address
@@ -262,10 +274,11 @@ export async function applyListResubscribe(opts: {
   const supabase = getSupabaseAdmin()
   let addedTag = false
   let found = false
+  let leftAll = false
   try {
     const { data: existing, error: selErr } = await supabase
       .from('contacts')
-      .select('id, tags')
+      .select('id, tags, unsubscribed')
       .eq('email', email)
       .maybeSingle()
     if (selErr) throw selErr
@@ -273,8 +286,9 @@ export async function applyListResubscribe(opts: {
     if (existing) {
       found = true
       const currentTags: string[] = Array.isArray(existing.tags) ? existing.tags : []
-      const nextTags = currentTags.includes(list.tag) ? currentTags : [...currentTags, list.tag]
-      addedTag = nextTags.length !== currentTags.length
+      leftAll = existing.unsubscribed === true || (await hasLeftEverything(email)) === true
+      const nextTags = tagsAfterJoin(currentTags, list.tag, leftAll)
+      addedTag = !currentTags.includes(list.tag)
       const { error: updErr } = await supabase
         .from('contacts')
         .update({ tags: nextTags, unsubscribed: false, unsubscribed_at: null })
@@ -287,7 +301,7 @@ export async function applyListResubscribe(opts: {
     return { ok: false, status: 'error', error: m }
   }
 
-  if (found) await joinSegment(list, { email })
+  if (found) await joinSegment(list, { email }, leftAll ? otherLists(list.tag) : [])
   await writeAudit(supabase, { email, action: 'list_resubscribe', detail: { list: list.key, addedTag, found }, ip: opts.ip })
   return { ok: true, status: found ? 'resubscribed' : 'no-contact' }
 }
@@ -568,6 +582,11 @@ export async function confirmEmailChange(opts: {
     // Mirror falls back to the reconcile sweep.
   }
 
+  // A leave made through a mail app is recorded only at the old address in Resend,
+  // which is about to go. It moves into Supabase with the address.
+  const leftOutside = !unsubscribed && (await hasLeftEverything(oldEmail)) === true
+  if (leftOutside) unsubscribed = true
+
   // Supabase first. The contacts row carries a UNIQUE(email) constraint and a
   // row lock, so exactly one concurrent confirm updates the row and any other
   // sees zero rows. A 23505 means new_email is already a contact (collision).
@@ -575,7 +594,7 @@ export async function confirmEmailChange(opts: {
   try {
     const { data, error } = await supabase
       .from('contacts')
-      .update({ email: newEmail })
+      .update(leftOutside ? { email: newEmail, unsubscribed: true, unsubscribed_at: nowIso } : { email: newEmail })
       .eq('email', oldEmail)
       .select('id')
     if (error) {

@@ -40,7 +40,7 @@ vi.mock('resend', () => ({
       segments: {
         add: async (p: { email: string; segmentId: string }) => {
           const k = people.get(p.email)
-          if (!k) return missing
+          if (!k || p.segmentId === 'gone') return missing
           k.segments.add(p.segmentId)
           return { data: {}, error: null }
         },
@@ -97,6 +97,17 @@ describe('joining', () => {
     await joinSegment(A, { email: 'p@x.co' })
     expect(see('p@x.co')).toEqual({ off: false, in: ['a', 'b'] })
   })
+  it('coming back to one list after leaving everything brings back that one', async () => {
+    put('p@x.co', true, 'a', 'b')
+    await joinSegment(A, { email: 'p@x.co' }, [B])
+    expect(see('p@x.co')).toEqual({ off: false, in: ['a'] })
+  })
+  it('a segment Resend cannot find never takes a leave down', async () => {
+    put('p@x.co', true, 'b')
+    process.env.TEST_SEGMENT_A = 'gone'
+    await addToSegment(A, { email: 'p@x.co' })
+    expect(see('p@x.co')).toEqual({ off: true, in: ['b'] })
+  })
   it('our own act adds the list and never touches a leave', async () => {
     put('p@x.co', true, 'b')
     await addToSegment(A, { email: 'p@x.co' })
@@ -142,6 +153,13 @@ describe('an address change', () => {
     put('old@x.co', true)
     await moveAddress([], 'old@x.co', 'new@x.co')
     expect(see('new@x.co')).toEqual({ off: true, in: [] })
+  })
+  it('keeps the old address, and the leave it holds, when the new one cannot be made', async () => {
+    put('old@x.co', true, 'a')
+    down = true
+    await moveAddress([A], 'old@x.co', 'new@x.co')
+    expect(see('old@x.co')).toEqual({ off: true, in: ['a'] })
+    expect(see('new@x.co')).toBe(null)
   })
   it('keeps a leave the new address already made', async () => {
     put('old@x.co', false, 'a')
