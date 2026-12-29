@@ -48,14 +48,12 @@ export async function openPlace(body: unknown, visitor: string, parts: ServicePa
     }
 
     let placed = cottage()
-    let care = false
     if (door.act === 'read') {
       try {
         const reading = await parts.read(text.trim())
         placed = checkReading(reading)
-        care = needsCare(reading)
         // Never a drawn sign over a sentence like that, whatever else was read.
-        if (care) placed = cottage()
+        if (needsCare(reading)) placed = cottage()
       } catch (err) {
         // The visitor still gets a cottage. The sentence never reaches a log.
         parts.log(`town: reader failed (${err instanceof Error ? err.name : 'error'})`)
@@ -68,7 +66,7 @@ export async function openPlace(body: unknown, visitor: string, parts: ServicePa
     const secret = parts.newSecret()
     const place = { id: parts.newId(), ...placed }
     await store.add({ ...place, parent, via: via && VIA_TAG.test(via) ? via : null, secretHash: await parts.hash(secret) })
-    return { ok: true, place, secret, ...(care ? { care: true as const } : {}) }
+    return { ok: true, place, secret }
   } catch (err) {
     parts.log(err instanceof Error ? err.message : 'town: failed')
     return { ok: false, why: 'unavailable' }

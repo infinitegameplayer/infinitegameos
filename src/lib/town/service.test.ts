@@ -45,10 +45,12 @@ describe('opening a place', () => {
     expect(await t.ask({ text: 'say buy now' })).toMatchObject({ place: { kind: 'cottage', label: 'cottage' } })
   })
 
-  it('passes on danger once and keeps no trace of it', async () => {
+  it('answers danger with a cottage and keeps or sends no trace of it', async () => {
     // Even when the reader also called it a guitar workshop.
     const t = town(async () => ({ ...GUITAR, sure: true, care: true }))
-    expect(await t.ask({ text: 'something heavy' })).toMatchObject({ ok: true, care: true, place: { kind: 'cottage' } })
+    const answer = await t.ask({ text: 'something heavy' })
+    expect(answer).toMatchObject({ ok: true, place: { kind: 'cottage' } })
+    expect(answer).not.toHaveProperty('care')
     expect(JSON.stringify(t.store.rows) + t.lines.join()).not.toMatch(/care|heavy/)
   })
 

@@ -20,7 +20,7 @@ describe('the reader', () => {
     expect(needsCare(reading)).toBe(false)
   })
 
-  it.each([[[]], [['{"kind":"bak']]])('a refusal brings the care note and a cottage: %j', async (texts) => {
+  it.each([[[]], [['{"kind":"bak']]])('a refusal brings a cottage: %j', async (texts) => {
     reply('refusal', ...texts)
     const reading = await read('x')
     expect(checkReading(reading).kind).toBe('cottage')

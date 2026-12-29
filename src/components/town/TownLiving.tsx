@@ -31,7 +31,6 @@ export default function TownLiving({ lots, neighbor, cardId }: { lots: Lots; nei
   const [refused, setRefused] = useState<AnswerRefusal | null>(null)
   const [justPlaced, setJustPlaced] = useState(false)
   const [removed, setRemoved] = useState<string | null>(null)
-  const [care, setCare] = useState(false)
   const resultRef = useRef<HTMLHeadingElement>(null)
   const fieldRef = useRef<HTMLTextAreaElement>(null)
   // A place opened a moment ago can be missing from a copy of the town that was
@@ -39,8 +38,8 @@ export default function TownLiving({ lots, neighbor, cardId }: { lots: Lots; nei
   const openedHere = useRef(false)
 
   // Visits here are not recorded. A recording could hold the sentence on its way
-  // out, or show that the care note appeared. Pages on this site load in place,
-  // so one that began elsewhere is stopped here too.
+  // out. Pages on this site load in place, so one that began elsewhere is
+  // stopped here too.
   useEffect(() => {
     try {
       if (posthog.__loaded) posthog.stopSessionRecording()
@@ -103,7 +102,6 @@ export default function TownLiving({ lots, neighbor, cardId }: { lots: Lots; nei
         openedHere.current = true
         writeHeld({ ...answer.place, secret: answer.secret })
         setText('')
-        setCare(answer.care === true)
         setRemoved(null)
         setJustPlaced(true)
       } else {
@@ -141,13 +139,6 @@ export default function TownLiving({ lots, neighbor, cardId }: { lots: Lots; nei
             <p className="town-label">{withArticle(held.label)}</p>
             {cardNeighbor && <p className="town-note">Next door to {withArticle(cardNeighbor.label)}.</p>}
             {!cardNeighbor && movedIn && <p className="town-note">Your friend moved in next door, with {withArticle(movedIn.label)}.</p>}
-            {care && (
-              // Never recorded: what brought these words up is this person's alone.
-              <p className="town-care ph-no-capture">
-                If this morning is a hard one, someone will listen:{' '}
-                <a href="https://findahelpline.com" rel="noopener noreferrer">findahelpline.com</a>, or 988 in the US.
-              </p>
-            )}
           </div>
         ) : (
           <>
@@ -200,7 +191,6 @@ export default function TownLiving({ lots, neighbor, cardId }: { lots: Lots; nei
           onRemoved={() => {
             setJustPlaced(false)
             setRemoved(held.id)
-            setCare(false)
             openedHere.current = false
             setView((v) => (v ? { ...v, places: v.places.filter((p) => p.id !== held.id) } : v))
           }}

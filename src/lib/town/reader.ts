@@ -1,8 +1,6 @@
 // The one AI call. It has no tools, sees one sentence and can only answer in
 // the shape below, and checkReading (label.ts) tests even that against the
-// lists. A refusal, a cut-off answer or an error all end as a cottage. A refusal
-// also brings the care note: a sentence too dark for the model to read is the
-// last one to answer with nothing, and the note costs anyone else a glance.
+// lists. A refusal, a cut-off answer or an error all end as a cottage.
 
 import Anthropic from '@anthropic-ai/sdk'
 import { jsonSchemaOutputFormat } from '@anthropic-ai/sdk/helpers/json-schema'
