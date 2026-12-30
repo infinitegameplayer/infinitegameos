@@ -96,6 +96,7 @@ The script verifies the article, calls the API route, and returns the broadcast 
 - `RESEND_AUDIENCE_INFINITE_GAME_ID` (the Infinite Game audience, already set)
 - `BROADCAST_TRIGGER_SECRET` (shared secret on the IGOS site and in Kingdom `scripts/.env`)
 - `RESEND_API_KEY` (already set)
+- `RESEND_LISTS_KEY` (production only; `src/lib/resend-segments.ts` uses it to change list membership)
 
 **Shared email shell.** `src/lib/email-shell.ts` renders both the welcome (transactional) email and Broadcast email from one layout. Same typography, footer treatment and unsubscribe styling.
 
