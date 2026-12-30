@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Leaving one list leaves the others on, and a leave made outside our pages is
 // never undone by us. The stand-in below answers the way Resend answered a
@@ -10,11 +10,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 type Known = { unsubscribed: boolean; segments: Set<string> }
 const people = new Map<string, Known>()
 let down = false
+let usedKey: string | undefined
 const missing = { data: null, error: { name: 'not_found', message: 'Contact not found' } }
 const broken = { data: null, error: { name: 'application_error', message: 'down' } }
 
 vi.mock('resend', () => ({
   Resend: class {
+    constructor(key?: string) {
+      usedKey = key
+    }
     segments = { list: async () => ({ data: { data: [{ id: 'seg-named', name: 'Named' }] }, error: null }) }
     contacts = {
       create: async (p: { email: string; unsubscribed: boolean; segments: { id: string }[] }) => {
@@ -122,6 +126,26 @@ describe('joining', () => {
   it('finds the segment by name when the env var is unset', async () => {
     await joinSegment({ audienceName: 'Named', audienceEnv: 'TEST_SEGMENT_UNSET' }, { email: 'p@x.co' })
     expect(see('p@x.co')?.in).toEqual(['seg-named'])
+  })
+})
+
+describe('the key', () => {
+  afterEach(() => vi.unstubAllEnvs())
+  it('is the lists key, since the sending key cannot touch a contact', async () => {
+    vi.stubEnv('RESEND_API_KEY', 'sends')
+    vi.stubEnv('RESEND_LISTS_KEY', 'lists')
+    await hasLeftEverything('a@x.co')
+    expect(usedKey).toBe('lists')
+  })
+  it('falls back to the sending key where no lists key is set', async () => {
+    vi.stubEnv('RESEND_API_KEY', 'sends')
+    vi.stubEnv('RESEND_LISTS_KEY', '')
+    await hasLeftEverything('a@x.co')
+    expect(usedKey).toBe('sends')
+  })
+  it('is read nowhere else on the site', () => {
+    const files = (readdirSync('src', { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
+    expect(files.filter((f) => readFileSync(join('src', f), 'utf8').includes('RESEND_LISTS_KEY'))).toEqual([join('lib', 'resend-segments.ts')])
   })
 })
 

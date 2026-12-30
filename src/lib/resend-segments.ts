@@ -17,6 +17,11 @@
 //
 // Nothing here throws. Supabase is the truth, and the sweep before each letter
 // (reconcile-resend-audiences.mjs) corrects a segment a failed call left behind.
+//
+// The key that sends mail can't read or write a contact: Resend answers "This API
+// key is restricted to only send emails" (seen live 2026-12-29). So this file has
+// its own, RESEND_LISTS_KEY, set in production only. Resend's one wider key type is
+// full access, so nothing else on the site uses it.
 
 import { Resend } from 'resend'
 
@@ -51,7 +56,7 @@ function report(what: string, r: ApiResult): void {
 
 async function guarded<T>(what: string, fallback: T, run: (resend: Resend) => Promise<T>): Promise<T> {
   try {
-    return await run(new Resend(process.env.RESEND_API_KEY))
+    return await run(new Resend(process.env.RESEND_LISTS_KEY || process.env.RESEND_API_KEY))
   } catch (err) {
     console.error(`resend-segments ${what}:`, err instanceof Error ? err.message : err)
     return fallback
