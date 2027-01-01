@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { refuseBots } from '@/lib/bot-guard'
 import { TOO_QUICK_MESSAGE, TOO_QUICK_STATUS } from '@/lib/form-screen'
+import { cleanSource } from '@/lib/signup-source'
 
 // Your AI's Charter signup. The form on /charter posts here, same origin, and
 // this route forwards server to server to Side Quest HQ's form intake, which
@@ -23,7 +24,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export async function POST(req: NextRequest) {
   const blocked = await refuseBots({ route: '/api/charter-signup' })
   if (blocked) return blocked
-  let body: { email?: unknown; firstName?: unknown; honeypot?: unknown; openedAt?: unknown; sentAt?: unknown }
+  let body: { email?: unknown; firstName?: unknown; honeypot?: unknown; openedAt?: unknown; sentAt?: unknown; attribution?: unknown }
   try {
     body = await req.json()
   } catch {
@@ -42,6 +43,7 @@ export async function POST(req: NextRequest) {
     honeypot: typeof body.honeypot === 'string' ? body.honeypot : '',
     openedAt: typeof body.openedAt === 'number' ? body.openedAt : undefined,
     sentAt: typeof body.sentAt === 'number' ? body.sentAt : undefined,
+    attribution: cleanSource(body.attribution),
   }
 
   try {

@@ -70,8 +70,8 @@ const sections = [
     h: 'Analytics',
     p: [
       'This site uses Umami and PostHog to understand how people find and use it: pages viewed, clicks and, in PostHog, recordings of how a page is used, with everything typed into a form masked. PostHog keeps an identifier in your browser. Umami sets no cookies. The site also keeps a short note in your browser of how you first arrived (a link’s campaign tags and the site that sent you) for up to a year, and passes it along when you follow a link to lanebelone.com or sidequesthq.co.',
-      'When you sign up for updates or for the Charter, your email is linked to your analytics activity, so we can see which pages lead to a signup. Neither tool runs on the email preferences page.',
-      'Our server also keeps a short record of each page request: the page, the time, the kind of software that asked for it (a browser, a search engine or an AI agent), the browser family, the site that linked to it, the country and a marker that changes every day. The same marker is used on lanebelone.com, sidequesthq.co and infinitegameos.io, so a path between the three sites can be counted within a day. The record holds no name or email, but if your email is linked to your analytics activity, the two could be matched by the time of a visit. Our own database keeps no IP address. In its place we keep a marker that changes every day.',
+      'When you sign up for updates or for the Charter, your email is linked to your analytics activity, so we can see which pages lead to a signup. We also keep how you arrived with your signup, so we can see how people find us. Neither tool runs on the email preferences page.',
+      'Our server also keeps a short record of each page request: the page, the time, the kind of software that asked for it (a browser, a search engine or an AI agent), the browser family, the site that linked to it, the country and a marker that changes every day. The same marker is used on lanebelone.com, sidequesthq.co and infinitegameos.io, so a path between the three sites can be counted within a day. The record holds no name or email, but if your email is linked to your analytics activity, we could match the two by the time of a visit. Our own database keeps no IP address. In its place we keep a marker that changes every day.',
     ],
   },
   {
@@ -131,7 +131,7 @@ export default function PrivacyPage() {
             Privacy
           </p>
           <h1 style={{ fontSize: 'clamp(2rem, 5vw, 3rem)', marginBottom: '0.75rem' }}>Privacy</h1>
-          <p style={{ color: 'var(--color-muted)', fontSize: '0.9rem' }}>Effective date: December 2026</p>
+          <p style={{ color: 'var(--color-muted)', fontSize: '0.9rem' }}>Effective date: January 2027</p>
           {sections.map((s) => (
             <section key={s.h}>
               <h2>{s.h}</h2>
