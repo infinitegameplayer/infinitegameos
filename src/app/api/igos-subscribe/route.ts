@@ -8,6 +8,7 @@ import { signEmailToken, signExpiringToken } from '@/lib/unsubscribe-token'
 import { renderEmailShell } from '@/lib/email-shell'
 import { leftThisListBefore } from '@/lib/list-return'
 import { leaveHeaders } from '@/lib/one-click'
+import { cleanSource } from '@/lib/signup-source'
 import { screenPost, TOO_QUICK_MESSAGE, TOO_QUICK_STATUS } from '@/lib/form-screen'
 import {
   LIST_WELCOME_BACK_SUBJECT,
@@ -66,7 +67,7 @@ function escapeHtml(value: string): string {
 
 // A sign-up that looks automated (form-screen.ts): saved, shown to Lane, and
 // nothing sent to the address or added to a list. True when either landed.
-async function holdForLane(opts: { email: string; firstName?: string; source: string; why: string }): Promise<boolean> {
+async function holdForLane(opts: { email: string; firstName?: string; source: string; why: string; attribution?: Record<string, string> }): Promise<boolean> {
   const askedFor = 'to join Infinite Game OS updates'
   let landed = false
   try {
@@ -74,7 +75,7 @@ async function holdForLane(opts: { email: string; firstName?: string; source: st
       contact_email: opts.email,
       form_id: 'igos-subscribe',
       form_name: 'igos-subscribe',
-      fields: { email: opts.email, ...(opts.firstName ? { firstName: opts.firstName } : {}), source: opts.source, possibleSpam: opts.why, askedFor },
+      fields: { email: opts.email, ...(opts.firstName ? { firstName: opts.firstName } : {}), source: opts.source, possibleSpam: opts.why, askedFor, ...(opts.attribution ? { attribution: opts.attribution } : {}) },
       processed: false,
     })
     if (error) throw new Error(error.message)
@@ -96,6 +97,24 @@ async function holdForLane(opts: { email: string; firstName?: string; source: st
     console.error('igos-subscribe held notice error:', err instanceof Error ? err.message : err)
   }
   return landed
+}
+
+// A sign-up that landed, kept as a row like the sibling sites' forms, so where
+// people came from can be read. Marked processed: nobody has to answer it. A
+// failure is logged and never costs the reader the sign-up.
+async function recordSignup(opts: { email: string; firstName?: string; source: string; attribution?: Record<string, string> }): Promise<void> {
+  try {
+    const { error } = await getSupabaseAdmin().from('form_submissions').insert({
+      contact_email: opts.email,
+      form_id: 'igos-subscribe',
+      form_name: 'igos-subscribe',
+      fields: { email: opts.email, ...(opts.firstName ? { firstName: opts.firstName } : {}), source: opts.source, ...(opts.attribution ? { attribution: opts.attribution } : {}) },
+      processed: true,
+    })
+    if (error) throw new Error(error.message)
+  } catch (err) {
+    console.error('igos-subscribe record error:', err instanceof Error ? err.message : err)
+  }
 }
 
 function pathToSource(source: unknown): string {
@@ -194,9 +213,10 @@ export async function POST(req: NextRequest) {
     const normalizedEmail = email.trim().toLowerCase()
     const normalizedFirstName = cleanName(firstName)
     const sourceForm = pathToSource(source)
+    const attribution = cleanSource(payload.attribution)
 
     if (screening.verdict === 'held') {
-      const landed = await holdForLane({ email: normalizedEmail, firstName: normalizedFirstName, source: sourceForm, why: screening.why })
+      const landed = await holdForLane({ email: normalizedEmail, firstName: normalizedFirstName, source: sourceForm, why: screening.why, attribution })
       return landed
         ? NextResponse.json({ ok: true, status: 'held' }, { status: 200 })
         : NextResponse.json({ error: 'Subscribe is offline. Try again later.' }, { status: 500 })
@@ -250,6 +270,8 @@ export async function POST(req: NextRequest) {
       const m = err instanceof Error ? err.message : 'Unknown error'
       console.error('igos-subscribe supabase mirror error:', m)
     }
+
+    await recordSignup({ email: normalizedEmail, firstName: normalizedFirstName, source: sourceForm, attribution })
 
     const resend = new Resend(RESEND_API_KEY)
 

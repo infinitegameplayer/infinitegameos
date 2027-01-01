@@ -5,6 +5,7 @@ import { usePostHog } from 'posthog-js/react'
 import { umamiTrack, umamiIdentify } from '@/lib/umami'
 import { markSubscribed } from '@/lib/bottom-bar'
 import { HELD_MESSAGE } from '@/lib/form-screen'
+import { signupSource } from '@/lib/signup-source'
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
@@ -90,6 +91,7 @@ export default function SubscribeForm({ prefilledEmail }: { prefilledEmail?: str
           // route skips its fill-time check when openedAt is absent.
           openedAt: prefilledEmail ? undefined : openedAt,
           sentAt: prefilledEmail ? undefined : Date.now(),
+          attribution: signupSource(),
           source:
             typeof window !== 'undefined'
               ? window.location.pathname

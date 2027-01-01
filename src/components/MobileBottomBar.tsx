@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { nextBarState, isDismissed, dismiss, isSubscribed, markSubscribed } from '@/lib/bottom-bar'
 import { umamiTrack } from '@/lib/umami'
 import { HELD_MESSAGE } from '@/lib/form-screen'
+import { signupSource } from '@/lib/signup-source'
 
 // The mobile bottom bar: a thin floating bar that fades in once the page's own
 // form or callout has scrolled away (or after one screen when it sits lower),
@@ -200,6 +201,7 @@ export default function MobileBottomBar(props: MobileBottomBarProps) {
           honeypot: website,
           openedAt,
           sentAt: Date.now(),
+          attribution: signupSource(),
           ...(props.sendSource ? { source: window.location.pathname } : {}),
         }),
       })

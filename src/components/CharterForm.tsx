@@ -11,6 +11,7 @@ import { usePostHog } from 'posthog-js/react'
 import { umamiTrack, umamiIdentify } from '@/lib/umami'
 import { markSubscribed } from '@/lib/bottom-bar'
 import { HELD_MESSAGE } from '@/lib/form-screen'
+import { signupSource } from '@/lib/signup-source'
 
 const GUIDE_URL = 'https://www.sidequesthq.co/charter/guide'
 const FALLBACK_URL = 'https://www.sidequesthq.co/charter'
@@ -104,6 +105,7 @@ export default function CharterForm() {
           honeypot: website,
           openedAt,
           sentAt: Date.now(),
+          attribution: signupSource(),
         }),
       })
       const body = await res.json().catch(() => ({}))

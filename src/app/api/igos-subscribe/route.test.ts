@@ -10,7 +10,7 @@ const send = vi.fn(async () => ({}))
 const add = vi.fn(async (_ref: { audienceName: string }, _person: { email: string }) => {})
 let leftOutside = false
 let prior: { unsubscribed: boolean; first_name: string | null; tags: string[] } | null = null
-const insert = vi.fn(async () => ({ error: null }))
+const insert = vi.fn(async (_row: Record<string, unknown>): Promise<{ error: Error | null }> => ({ error: null }))
 
 vi.mock('@/lib/bot-guard', () => ({ refuseBots: async () => null }))
 vi.mock('resend', () => ({
@@ -48,9 +48,25 @@ describe('igos-subscribe', () => {
   it('adds a new contact and sends the welcome email', async () => {
     const res = await post({ email: 'New@Example.com' })
     expect(await res.json()).toEqual({ ok: true })
-    expect(insert).toHaveBeenCalledTimes(1)
+    // the contact, then the sign-up's own row
+    expect(insert).toHaveBeenCalledTimes(2)
     expect(send).toHaveBeenCalledTimes(1)
     expect(add.mock.calls.map(([ref, p]) => [ref.audienceName, p.email])).toEqual([['Infinite Game', 'new@example.com']])
+  })
+
+  it('records where a new sign-up came from, in a row nobody has to answer', async () => {
+    await post({ email: 'new@example.com', attribution: { utm_source: 'podcast', utm_campaign: 'peru-2027', email: 'planted' } })
+    const row = insert.mock.calls.map(([r]) => r).find((r) => r.form_id === 'igos-subscribe')
+    expect(row).toMatchObject({ contact_email: 'new@example.com', processed: true })
+    expect((row?.fields as Record<string, unknown>).attribution).toEqual({ utm_source: 'podcast', utm_campaign: 'peru-2027' })
+  })
+
+  it('still signs the reader up when that row cannot be saved', async () => {
+    insert.mockImplementation(async (r) => ({ error: r.form_id ? new Error('down') : null }))
+    const res = await post({ email: 'new@example.com', attribution: { utm_source: 'podcast' } })
+    insert.mockImplementation(async () => ({ error: null }))
+    expect(await res.json()).toEqual({ ok: true })
+    expect(send).toHaveBeenCalledTimes(1)
   })
 
   it('sends the way back, not a re-add, to someone who left through their mail app', async () => {
