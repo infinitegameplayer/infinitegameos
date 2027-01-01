@@ -23,7 +23,7 @@
     "next": "^16.5.3",
     "next-mdx-remote": "^6.0.0",
     "node-html-markdown": "^2.0.0",
-    "node-html-parser": "^6.1.13",
+    "node-html-parser": "^9.0.23",
     "posthog-js": "^1.455.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -41,6 +41,7 @@
     "vitest": "^4.1.12"
   },
   "overrides": {
+    "node-html-parser": "$node-html-parser",
     "argparse": "^2.0.1",
     "postcss": "^8.5.15",
     "sharp": "^0.35.5",

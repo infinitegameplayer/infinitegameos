@@ -119,5 +119,5 @@ describe('no loader in src names a host the list has never heard of', () => {
       }
     }
     expect(unknown).toEqual([])
-  })
+  }, 30_000) // reads every source file; a busy disk passed the default 5 s on 2027-01-01 and failed the build
 })
