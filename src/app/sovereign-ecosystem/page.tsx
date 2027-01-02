@@ -391,7 +391,10 @@ export default function SovereignEcosystemPage() {
                 and the template's checks now fire every hook on one. If your
                 sessions can run the GitHub CLI, take 3.27.0: until then the
                 outward gate let a gh comment, release or secret reach GitHub
-                without asking.
+                without asking. And if an AI session can run shell commands in
+                your vault, take 3.28.0: until then a delete whose path sat in a
+                variable or a loop got past the gate, and in a vault opened
+                through a linked folder the two git guards never ran.
               </p>
             </SectionReveal>
 

@@ -35,7 +35,7 @@ Edit the Steps to name your stack explicitly before first use. The author's tool
 This skill names a specific stack as the reference implementation, then frames each component generically. Operators with different stacks can substitute component-by-component.
 
 **Reference image-generation pipeline (the author's stack):**
-- Background generation: fal.ai FLUX.1 [dev] via a small CLI script
+- Background generation: fal.ai FLUX.2 [dev] via a small CLI script
 - Card rendering: self-hosted local renderer (headless browser + HTML/CSS card template + pdf-lib for the LinkedIn PDF). Runs as a single batch command for all three days. Self-validates every render: exits nonzero on any card under 5KB or any slide heading that renders more than 2 lines. Eliminates CDN race conditions because the render is local.
 - Export: PNG for social platforms, PDF for LinkedIn document posts (built automatically with a clickable link annotation on the close slide)
 - Public asset staging: Vercel Blob with a per-batch URL prefix

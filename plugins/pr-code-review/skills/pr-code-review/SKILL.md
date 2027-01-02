@@ -2,7 +2,7 @@
 name: pr-code-review
 description: Automated pull request review for your repos. Six parallel lenses (the sixth, plan alignment, runs when a governing plan is found), anchored confidence, convention-file compliance and GitHub comment posting.
 status: active
-version: 1.4
+version: 1.5
 ---
 
 # PR Code Review Skill
@@ -182,7 +182,7 @@ Post issues at **anchor 75 or 100** that survived the validator pass.
 
 One exception: an issue that would be critical if real (security, data loss, credential exposure, a hard-boundary violation your governance treats as non-negotiable) surfaces at anchor 50, flagged as unverified. A critical-but-uncertain issue is worse to lose than to over-report.
 
-Suppress everything else.
+Suppress everything else from the posted comment. What falls below the floor goes to the run summary, one line each with its `file:line`, and each is decided: fixed with its commit, or kept with its reason. When any is kept, one fresh Sonnet subagent reads the kept list against the code **without being shown the reasons** and says which it would fix. A point it moves is decided again. The one who chose to leave a finding is the wrong reader of that choice.
 
 If no issues remain after filtering, proceed to Step 7. Do not post a comment yet.
 

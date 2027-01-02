@@ -107,8 +107,8 @@ export const igosAssets: IGOSAsset[] = [
     type: 'skill',
     title: 'Source Harvest',
     label: 'Skill',
-    version: '1.7',
-    updated: '2026-12-21',
+    version: '1.8',
+    updated: '2027-01-02',
     description:
       'Systematic pattern extraction from any external repo or tool at source level. Classify, extract, integrate.',
     tags: ['harvest', 'extraction', 'governance', 'kingdom-skill'],
@@ -476,8 +476,8 @@ export const igosAssets: IGOSAsset[] = [
     type: 'skill',
     title: 'Pending Plan Implementation',
     label: 'Skill',
-    version: '1.3',
-    updated: '2026-11-25',
+    version: '1.4',
+    updated: '2027-01-02',
     description:
       'Execute approved plans with checkpoint gates, breadcrumb logging and outcome summaries.',
     tags: ['planning', 'execution', 'governance', 'audit'],
@@ -618,8 +618,8 @@ export const igosAssets: IGOSAsset[] = [
     type: 'skill',
     title: 'PR Code Review',
     label: 'Skill',
-    version: '1.4',
-    updated: '2026-12-21',
+    version: '1.5',
+    updated: '2027-01-02',
     description:
       'Automated pull request review for your repos. Five parallel agents, a sixth when the PR cites a plan, confidence scoring, convention-file compliance and GitHub comment posting.',
     tags: ['code-review', 'github', 'pull-request', 'quality'],
@@ -939,7 +939,7 @@ export const igosAssets: IGOSAsset[] = [
     title: 'Social Batch Queue',
     label: 'Skill',
     version: '1.2',
-    updated: '2026-10-15',
+    updated: '2027-01-02',
     description:
       'Execute an approved 9-post social batch. Image generation, asset staging, scheduler integration with channel discovery, post-publish handoff. Pairs with Social Batch Drafting.',
     tags: ['social', 'scheduling', 'queue', 'image-generation', 'creator', 'publishing'],
@@ -1682,7 +1682,7 @@ export const igosAssets: IGOSAsset[] = [
     title: 'Website Builder',
     label: 'Skill',
     version: '2.1',
-    updated: '2026-09-27',
+    updated: '2027-01-02',
     description:
       'A free Claude Code skill that builds, refreshes or extends a website you own. Every page ships readable by the people who visit and the AI agents they send.',
     tags: ['website', 'web', 'build', 'deploy', 'discoverability', 'creator', 'llms-txt', 'markdown', 'ai-agents'],
@@ -1956,7 +1956,7 @@ export const igosAssets: IGOSAsset[] = [
     title: 'External Worker Routing',
     label: 'Protocol',
     version: '1.1',
-    updated: '2026-11-25',
+    updated: '2027-01-02',
     description:
       'Routing discipline for deterministic, no-judgment work to secondary AI providers. Four providers, one dispatch script and a five-condition test that decides what qualifies.',
     tags: ['protocol', 'routing', 'external-workers', 'dispatch', 'agentic', 'cost-efficiency'],

@@ -33,6 +33,8 @@ Edit the Steps to name your planning artifact format before first use. The skill
 
 Run these gates before Step 1. All must pass before execution begins.
 
+**Once the gates pass, run step to step.** Stop only for a ruling from the operator, for work only their hands can do or for a failed gate. Gather what needs them and bring it at the end.
+
 1. **Status gate.** If the plan's status is `proposed` or `draft`, stop. Execution is not authorized. Surface the status to the operator and ask what approval is needed before proceeding.
 2. **Upstream read-first.** If prior session artifacts exist (notes, logs, prior output documents), read them before touching raw data. Executing against a stale context is the most common source of duplicate or conflicting work. When the run builds its own excerpt of someone's source material (emails, transcripts, conversations), keep the raw pull beside the excerpt. Any cold reader gets the raw.
 3. **Re-entry fields (multi-session plans).** For plans spanning two or more sessions, confirm that Current State, Decision Point and Next Move fields are populated. If they are blank, ask the operator to fill them in or surface the last known state from breadcrumbs before continuing.
