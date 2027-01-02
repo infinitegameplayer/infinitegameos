@@ -194,6 +194,31 @@ export const threads: Record<string, Thread> = {
     },
   },
 
+  // Building. Born woven on 2027-01-02; its way in is the related updates on
+  // Read the Refusal. No bridge, so one card at the top.
+  '/updates/how-do-i-stop-an-ai-agent-from-deleting-my-files': {
+    top: {
+      kind: 'page',
+      href: '/updates/the-doorman-was-never-tested',
+      question: 'What happens when nobody has tested the guard itself?',
+    },
+    deeper: {
+      kind: 'page',
+      href: '/concepts/read-the-refusal',
+      question: 'How do you stay responsible for code you did not write?',
+    },
+    angle: {
+      kind: 'page',
+      href: '/updates/local-first-second-brain',
+      question: 'Where should your files live so they stay yours?',
+    },
+    home: {
+      kind: 'page',
+      href: '/sovereign-ecosystem',
+      question: 'Where is a workspace with these guards already in it?',
+    },
+  },
+
   // Building. Born woven at the 2026-11-19 light pass; its way in is the
   // concept page's related updates. No bridge, so one card at the top.
   '/updates/what-sources-should-an-ai-second-brain-draw-from': {

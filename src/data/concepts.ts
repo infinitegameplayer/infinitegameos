@@ -1777,7 +1777,7 @@ export const concepts: Concept[] = [
       },
     ],
     relatedSlugs: ['practice-is-the-proof', 'data-sovereignty', 'ai-is-the-apprentice-you-are-the-artist'],
-    relatedUpdateSlugs: ['the-doorman-was-never-tested'],
+    relatedUpdateSlugs: ['the-doorman-was-never-tested', 'how-do-i-stop-an-ai-agent-from-deleting-my-files'],
     ctaLinks: [
       { href: '/agentic-systems', label: 'Agentic Systems', variant: 'accent' },
       { href: '/sovereign-ecosystem', label: 'The Sovereign Ecosystem', variant: 'outline' },
