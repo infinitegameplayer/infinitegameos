@@ -36,11 +36,13 @@
  *
  * From the Website Builder skill, https://www.infinitegameos.io/skills/website-builder (CC BY 4.0)
  */
-import { writeFileSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
+import { realpathSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
-// Run only when invoked directly, so the assertions can be imported.
-const DIRECT = import.meta.url === pathToFileURL(process.argv[1] || '').href
+// Run only when invoked directly, so the assertions can be imported. Both names are resolved
+// to the real file first: compared as written they never match in a folder opened through a
+// link, and the check would do nothing and exit 0.
+const DIRECT = process.argv[1] && realpathSync(process.argv[1]).toLowerCase() === realpathSync(fileURLToPath(import.meta.url)).toLowerCase()
 
 const argv = process.argv.slice(2)
 const opt = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null }

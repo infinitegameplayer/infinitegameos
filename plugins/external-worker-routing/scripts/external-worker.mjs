@@ -41,9 +41,9 @@
  */
 
 import { createHash } from 'crypto';
-import { appendFileSync, mkdirSync, readFileSync } from 'fs';
+import { appendFileSync, mkdirSync, readFileSync, realpathSync } from 'fs';
 import { dirname, join, resolve } from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { fileURLToPath } from 'url';
 import { ClientMaterialError, assertNotClientPath, assertNoClientNames } from './client-material-guard.mjs';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
@@ -426,7 +426,9 @@ async function main() {
 
 // Auto-run only when invoked directly. Guarding the run lets a test harness
 // import scanForSensitive without dispatching.
-const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+// Both names are resolved to the real file first. Compared as written they never match in a
+// folder opened through a link, and the script would do nothing and exit 0.
+const invokedDirectly = process.argv[1] && realpathSync(process.argv[1]).toLowerCase() === realpathSync(fileURLToPath(import.meta.url)).toLowerCase();
 if (invokedDirectly) {
   main().catch(err => {
     process.stderr.write(`external-worker: unhandled error: ${err?.stack || err?.message || String(err)}\n`);

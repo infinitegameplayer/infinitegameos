@@ -1,0 +1,66 @@
+---
+title: "How do I stop an AI agent from deleting my files?"
+seoTitle: "How do I stop an AI agent from deleting my files?"
+date: 2027-01-02
+slug: how-do-i-stop-an-ai-agent-from-deleting-my-files
+summary: "Use three layers. Git brings back the files you track. A backup kept somewhere the agent has no access to covers everything else. A guard that reads each command before it runs catches the ordinary slip. Then test the guard by asking it to fail."
+faq:
+  - q: "Can an AI coding agent delete files by accident?"
+    a: "Yes. An agent that runs shell commands can delete anything your account can delete. The common cases are small: a cleanup command aimed at the wrong folder, a variable that turned out to be empty, a loop over more files than expected."
+  - q: "Is a guard hook enough to protect my files?"
+    a: "A guard hook catches slips. It reads the command it is shown, so a script that deletes files on its own can pass it. Pair it with git for tracked files and a backup the agent has no access to. For files you could never replace, run the agent in a sandbox that holds no copy of them."
+  - q: "How do I know my guard works?"
+    a: "Fire it. Write a list of commands it must refuse and a list it must allow, then run both lists against it. Write the same deletion several ways: a plain path, a path held in a variable, a loop, a list piped into the delete command. Run the lists again after every change to the guard."
+  - q: "Does telling the agent not to delete files work?"
+    a: "An instruction shapes what the agent tries. A guard decides what runs. Keep both, and place your trust in the one you have tested."
+---
+
+Use three layers. Git brings back the files you track. A backup kept somewhere the agent has no access to covers everything else. A guard that reads each command before it runs catches the ordinary slip. Then test the guard by asking it to fail.
+
+## Most deletions are slips
+
+An agent that runs shell commands holds the same power over your files that you do. The trouble usually arrives through something small. A cleanup command runs in the wrong folder. A variable that should hold a path is empty. A loop meant for ten files reaches all of them.
+
+The agent was helping. The command was one word off.
+
+## Layer one: git for the files you track
+
+Put the folder under git and commit often. A deleted file that was committed comes back with one command. A file created since the last commit has no such copy, so commit before you hand the agent a large job.
+
+Some git commands throw work away too: a hard reset, a forced push, a clean. Have the agent ask before any of them.
+
+## Layer two: a backup out of reach
+
+Keep a second copy somewhere the agent has no access to. An external drive that is unplugged most of the week works. So does a storage account whose keys never sit on the same machine.
+
+Open the backup once and bring a file back from it. Until then you have a copy you hope is good.
+
+## Layer three: a guard that reads the command
+
+Many agent tools let you run a check before each command. The check reads the command and answers yes, no or ask. A deletion aimed at a folder you care about gets a no. The agent then comes to you.
+
+The same deletion can be written many ways. A guard that knows only one of them lets the rest through:
+
+- The path written out in full
+- The path held in a variable
+- A loop over everything in a folder
+- A list of files piped into the delete command
+- A second shell started inside the first
+
+We learned this on our own guard. The one that ships with the [sovereign ecosystem](/sovereign-ecosystem), our open-source workspace template, had passed its tests for months. Then we wrote 51 deletions, in forms like these and through linked folders, and fired them at it. It let 46 through. Version 3.28.0 refuses all 51. They are now part of the test that runs on every change.
+
+## Test it by asking it to fail
+
+A guard that has never refused anything looks exactly like a guard that is broken. Both are silent.
+
+So write two lists. The first holds commands it must refuse. The second holds ordinary work it must allow, since a guard that blocks everything gets switched off within a week. Run both lists against the real guard, in a folder made for the purpose. Keep the lists and run them again whenever you change a line.
+
+## Know where the guard ends
+
+A guard reads the command it is given. A script that deletes files as part of its own work shows the guard only its name. A determined program will find a way around.
+
+That is why the layers come as a set. The guard catches the slip in the moment. Git and the backup bring the files back when something gets past it. For files you could never replace, run the agent in a sandbox that holds no copy of them.
+
+## Where it fits the Infinite Game OS
+
+Working with an AI day after day rests on a workspace you trust. The [sovereign ecosystem](/sovereign-ecosystem) carries the guards described here along with the tests that fire them. [Local First Second Brain](/updates/local-first-second-brain) covers where your files live so they stay yours.
